@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: takal
+      POSTGRES_PASSWORD: takal_dev_password
+      POSTGRES_DB: takal
+    ports:
+      - "5432:5432"
+    volumes:
+      - takal_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U takal -d takal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://takal:takal_dev_password@db:5432/takal
+      SUPABASE_JWT_SECRET: dev-secret-change-in-production
+      DEV_AUTH_BYPASS: "true"
+      LLM_PROVIDER: openai_compatible
+      LLM_API_KEY: ""
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "uv run alembic upgrade head &&
+             uv run python -m scripts.seed_data &&
+             uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  takal_pgdata:
