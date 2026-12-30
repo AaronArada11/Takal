@@ -1,0 +1,48 @@
+name: Takal CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Pytest + Ruff)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Sync dependencies
+        run: uv sync
+      - name: Lint with Ruff
+        run: uv run ruff check app tests scripts
+      - name: Run Pytest suite
+        run: uv run pytest -v
+
+  ios:
+    name: iOS (Build + Unit & UI Tests)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Share Extension
+        run: |
+          xcodebuild build \
+            -project Takal.xcodeproj \
+            -target TakalShareExtension \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Run Takal Unit & UI Tests
+        run: |
+          xcodebuild test \
+            -project Takal.xcodeproj \
+            -scheme Takal \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO

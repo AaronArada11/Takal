@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "description": "Shared deterministic nutrition calculation fixtures validated by both backend (pytest) and iOS (XCTest).",
+  "bmr_cases": [
+    {
+      "name": "male_70kg_170cm_28y",
+      "sex": "male",
+      "weight_kg": 70.0,
+      "height_cm": 170.0,
+      "age": 28,
+      "expected_bmr": 1627.5
+    },
+    {
+      "name": "female_56kg_158cm_25y",
+      "sex": "female",
+      "weight_kg": 56.0,
+      "height_cm": 158.0,
+      "age": 25,
+      "expected_bmr": 1261.5
+    },
+    {
+      "name": "male_85kg_178cm_35y",
+      "sex": "male",
+      "weight_kg": 85.0,
+      "height_cm": 178.0,
+      "age": 35,
+      "expected_bmr": 1792.5
+    }
+  ],
+  "tdee_cases": [
+    {
+      "name": "male_moderately_active_deficit",
+      "sex": "male",
+      "weight_kg": 70.0,
+      "height_cm": 170.0,
+      "age": 28,
+      "activity_level": "moderately_active",
+      "goal": "lose_weight",
+      "expected_bmr": 1627.5,
+      "expected_tdee": 2522.625,
+      "expected_calorie_target": 2123
+    },
+    {
+      "name": "female_lightly_active_maintain",
+      "sex": "female",
+      "weight_kg": 56.0,
+      "height_cm": 158.0,
+      "age": 25,
+      "activity_level": "lightly_active",
+      "goal": "maintain_weight",
+      "expected_bmr": 1261.5,
+      "expected_tdee": 1734.5625,
+      "expected_calorie_target": 1735
+    },
+    {
+      "name": "male_very_active_build_muscle",
+      "sex": "male",
+      "weight_kg": 70.0,
+      "height_cm": 170.0,
+      "age": 28,
+      "activity_level": "very_active",
+      "goal": "build_muscle",
+      "expected_bmr": 1627.5,
+      "expected_tdee": 2807.4375,
+      "expected_calorie_target": 3057
+    }
+  ],
+  "daily_balance_cases": [
+    {
+      "name": "under_target",
+      "target_calories": 2000.0,
+      "target_protein_g": 130.0,
+      "consumed_calories": 1450.5,
+      "consumed_protein_g": 95.5,
+      "expected_remaining_calories": 549.5,
+      "expected_remaining_protein_g": 34.5
+    },
+    {
+      "name": "over_target_allows_negative",
+      "target_calories": 1800.0,
+      "target_protein_g": 110.0,
+      "consumed_calories": 2125.0,
+      "consumed_protein_g": 124.0,
+      "expected_remaining_calories": -325.0,
+      "expected_remaining_protein_g": -14.0
+    }
+  ]
+}
