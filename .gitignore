@@ -11,6 +11,7 @@ __pycache__/
 
 # Apple / Xcode
 .DS_Store
+xcuserdata/
 *.xcuserdata
 *.xcscmblueprint
 DerivedData/

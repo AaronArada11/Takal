@@ -1,0 +1,829 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		72BDD439A392D1CB4069E3DC /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C5DDEE5AC8DC58370850318 /* AppContainer.swift */; };
+		CA58C3360AA3AFEAD9339524 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD85E2DA082F0D17A71C7FA4 /* RootView.swift */; };
+		38FCC2CBA4112E785F27F552 /* TakalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7203BFDFF24EE11959DD592F /* TakalApp.swift */; };
+		6DD7B22F97AA48CADE354920 /* SeedFilipinoCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A475EB12037D39FD879FE809 /* SeedFilipinoCatalog.swift */; };
+		2BD76F8F01B446127F8DD8EA /* MacroProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00FA77864A00AEB498317FE /* MacroProgressBar.swift */; };
+		01C733A9B8522E7BAD911A69 /* NutritionRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5135EA18C2EBE51E1790F21 /* NutritionRingView.swift */; };
+		6CDA3FA4EF3C15DB0F5C58D6 /* PlanningDaysPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DCBA0F2E395B11BCEC28103 /* PlanningDaysPickerView.swift */; };
+		B54677E4847BF401FF0026AA /* RecipeImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D620CF64F2BDA57703CE53D2 /* RecipeImageView.swift */; };
+		B39808E584393562761590C9 /* TagPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A187817F36B1E11C0BDBC8 /* TagPill.swift */; };
+		4EEF32E2349E10B37110B522 /* TakalColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22F59E85F78F71850E601F4E /* TakalColors.swift */; };
+		76C7AC0B19940D164FA84920 /* TakalSpacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31F3751DB16AC21B5B2073F7 /* TakalSpacing.swift */; };
+		D70AC42AD615FC59F1B41102 /* TakalTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5908A099334879A6B63744 /* TakalTypography.swift */; };
+		AF36180ED862554809420B9F /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFEC128A1808E2CD508E949A /* APIClient.swift */; };
+		63760B882BD831E861417B90 /* NutritionCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F427C06D987643055F33F29 /* NutritionCalculator.swift */; };
+		30C351212F31447950A24A38 /* FoodLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C7B9B67806EC69DFBFC9B7D /* FoodLogRecord.swift */; };
+		CF7D19B6A0695C37EB5AC2A2 /* GroceryItemRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9795330CF84C56086041AE41 /* GroceryItemRecord.swift */; };
+		B0391D13F3864375ED8AA9EC /* MealPlanRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11B48A78C3D6EA96FFF3A1B7 /* MealPlanRecord.swift */; };
+		99D0A564D9FF23551BE0A4E9 /* PantryItemRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E882E19BE97E6F6F31EF315 /* PantryItemRecord.swift */; };
+		A3A0E6E3469AAC3FE46E50A1 /* PendingSyncMutation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89BFB3688157912D1EFB7B24 /* PendingSyncMutation.swift */; };
+		B7FA7394E5DEB0CD420BDD55 /* PlannedMealRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4DF030DA75D1B72A39A6DDD /* PlannedMealRecord.swift */; };
+		ADA0C85CF2B88F3A0A673729 /* RecipeImportDraftRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76BB81249FDCF8022F175450 /* RecipeImportDraftRecord.swift */; };
+		DC30F4E78C75803A74684BBF /* RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = C24EF7C859E278AD99D3381B /* RecipeRecord.swift */; };
+		756338B19254BC5126FBE95C /* SharedImportBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010AF34045794DF2CF0AD34B /* SharedImportBridge.swift */; };
+		55AA93E9F9F8822FAFE0BF15 /* SyncQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61757A72A12C820DAA7C360F /* SyncQueueManager.swift */; };
+		9C5829027858B8788FB4549E /* TakalModelContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46040271DD17A6C67B80E7E /* TakalModelContainer.swift */; };
+		186827E765A5214CC68EFF9C /* UserProfileRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68457D044B2E9073AA87B496 /* UserProfileRecord.swift */; };
+		382A6652566C7BA1A624542A /* WeightLogRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E54995CFFF94D3BC143298 /* WeightLogRecord.swift */; };
+		9C9712F7F10F59696128F232 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CB7D0D36A8769DDCCFB1372 /* KeychainStore.swift */; };
+		5CDE906F8E09952D43E2330D /* ActivityLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EC3C0515D774BC88D775EA /* ActivityLevel.swift */; };
+		AF778B0F0973A4797C9CCD43 /* BiologicalSex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD83546128710E1E0682EA3 /* BiologicalSex.swift */; };
+		406CBFBAB3E39D91064319B4 /* FitnessGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24C24BC41CF8131475CD7DD /* FitnessGoal.swift */; };
+		482DCC7C518C43CE66D46E1D /* GroceryAggregatorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F70AF5133A32A336F6AC40C /* GroceryAggregatorService.swift */; };
+		28A75AE2769108FF5994ADC5 /* GroceryCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A55360CE56D75E60BAAD453A /* GroceryCategory.swift */; };
+		A03D445CF1E14E4659153A38 /* MealPlanGeneratorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FC734FF4BB4372C056B2A9 /* MealPlanGeneratorService.swift */; };
+		60A9D4E35B408708DC647B0D /* MealSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF18B9458258FA79F0FB08C8 /* MealSlot.swift */; };
+		8081F60FFD6A893F41F6AE76 /* NutritionSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB3A37D32147BD54FA18AA8 /* NutritionSummary.swift */; };
+		99A2CF022E589DA3964E1E46 /* RecipeImportParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C90E001D4AED9A516E16BEE /* RecipeImportParser.swift */; };
+		1AB666ECA301AD09A30AAB6A /* SeedRecipeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2CC46E624F744CD7468F74 /* SeedRecipeModels.swift */; };
+		6D944B68FA4AEDE68F04556A /* CookbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 448546186900F765E09D1BE4 /* CookbookView.swift */; };
+		4531BA50A6073C93EA277139 /* CreateRecipeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6892DAF072CF057D3DB2972 /* CreateRecipeSheet.swift */; };
+		3C098E0AA96196311FED8231 /* ImportRecipeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0926246672C871B3F4770C92 /* ImportRecipeSheet.swift */; };
+		5DC6C477170BC860E7F706DD /* CookingModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944671E63A8879D5E7539BA2 /* CookingModeView.swift */; };
+		7728F0CE0C21107965A64CCE /* PlannedMealRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE5042818A547E66E3BB215 /* PlannedMealRowView.swift */; };
+		224819E514B1FA623610058C /* TodayDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B4910BC39FD5F0D4161B258 /* TodayDashboardView.swift */; };
+		1AF43EE2BFF36104E6D688E2 /* FoodLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BCC334C392F44AD84B58F5F /* FoodLogView.swift */; };
+		F74DD94B8AF558EE50235C24 /* QuickLogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02C0FAE02150ABB1B3573EE /* QuickLogSheet.swift */; };
+		6AE23222A4857F068A3490CD /* AddGroceryItemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE6E8FD41E3277DB0D90CB0 /* AddGroceryItemSheet.swift */; };
+		9BF491006DC9DE8BBBBE6AA8 /* GroceryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AEE63CB934A84AC9DBE51D3 /* GroceryListView.swift */; };
+		1B851E5CCB20ED048A50497B /* MealPlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9E32F8A6D81E4C4BC94216 /* MealPlannerView.swift */; };
+		F6AD4164C631B4B5C13046E6 /* SwapMealSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C446926CF828C7A6B01B624B /* SwapMealSheet.swift */; };
+		9D3709B36DA9939B07C21D58 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD36150836F4F91682BCD6B /* OnboardingView.swift */; };
+		3DA015E0753C850A3EE6B3A2 /* PantryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3BC9F55063561E9B9A44415 /* PantryView.swift */; };
+		44761A5C8775D525FC4FE2B9 /* MealPlanSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8492BAC7E62347AB3AFDFA8D /* MealPlanSettingsView.swift */; };
+		309904EFF999F80AB9E0C52C /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B475C0D6B752A277D9B1323F /* ProfileView.swift */; };
+		50C7388C8823FDB13F668E0A /* ProgressChartsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E9C5B82E3AEBCDCC789CBE /* ProgressChartsView.swift */; };
+		AF400D80C0C4AD5EB5DA13A0 /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693A7B1A864AC330BA95BD30 /* RecipeDetailView.swift */; };
+		85C24DBAD327CB0010AD7A45 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7C309579C7CCAF7CC046542F /* Assets.xcassets */; };
+		E36042EEF08A1AB24876CBBC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20A51BDA69501205B286584B /* ShareViewController.swift */; };
+		773EC98B9F01415365971327 /* TakalShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F794ABC44C5D2C6BB9708C8 /* TakalShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5B5AF44EC79EE07B3CDA9BB4 /* GroceryAggregatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8926FC2C3911F46D923F86C /* GroceryAggregatorTests.swift */; };
+		D0F487C4301122E65DC4390B /* MealPlanGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 940A497BD38E346597C10689 /* MealPlanGeneratorTests.swift */; };
+		3A9D9268060ED2174EB508A8 /* NutritionParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E93051EFC6BF8D2411DB15 /* NutritionParityTests.swift */; };
+		4A29E8B34164BA56E2D70169 /* RecipeImportParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C5EE83F1E4A118169F61F0 /* RecipeImportParserTests.swift */; };
+		AB4EDCBE3D9D54975706CB70 /* SyncQueueManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE1A1CDCC393F0738C5A5F96 /* SyncQueueManagerTests.swift */; };
+		522A6C59CCEC406D8E4A49FA /* TakalFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123F3D249A5BE6627D6C193D /* TakalFlowUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0E637058D20BC76A77727C58 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 49BC1095DFDB0C88955984CA;
+			remoteInfo = TakalShareExtension;
+		};
+		8D6814E395AB25F7CAFC3F20 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 94EBB4829BACE22DE874E6C8;
+			remoteInfo = Takal;
+		};
+		7B54B74D477F45C1EEDF12D4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 94EBB4829BACE22DE874E6C8;
+			remoteInfo = Takal;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		DE9814CF4466F92F7A08B422 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				773EC98B9F01415365971327 /* TakalShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F024F5B4DCA1A174F61504D1 /* Takal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Takal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1F794ABC44C5D2C6BB9708C8 /* TakalShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TakalShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E6677DBB6CFE5E2E52046E0 /* TakalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TakalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0DE88E10D87135A2A1BF82FB /* TakalUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TakalUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C5DDEE5AC8DC58370850318 /* AppContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppContainer.swift"; path = "Takal/Application/AppContainer.swift"; sourceTree = "<group>"; };
+		CD85E2DA082F0D17A71C7FA4 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootView.swift"; path = "Takal/Application/RootView.swift"; sourceTree = "<group>"; };
+		7203BFDFF24EE11959DD592F /* TakalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalApp.swift"; path = "Takal/Application/TakalApp.swift"; sourceTree = "<group>"; };
+		A475EB12037D39FD879FE809 /* SeedFilipinoCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SeedFilipinoCatalog.swift"; path = "Takal/Core/Data/SeedFilipinoCatalog.swift"; sourceTree = "<group>"; };
+		C00FA77864A00AEB498317FE /* MacroProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MacroProgressBar.swift"; path = "Takal/Core/DesignSystem/MacroProgressBar.swift"; sourceTree = "<group>"; };
+		C5135EA18C2EBE51E1790F21 /* NutritionRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NutritionRingView.swift"; path = "Takal/Core/DesignSystem/NutritionRingView.swift"; sourceTree = "<group>"; };
+		7DCBA0F2E395B11BCEC28103 /* PlanningDaysPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlanningDaysPickerView.swift"; path = "Takal/Core/DesignSystem/PlanningDaysPickerView.swift"; sourceTree = "<group>"; };
+		D620CF64F2BDA57703CE53D2 /* RecipeImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeImageView.swift"; path = "Takal/Core/DesignSystem/RecipeImageView.swift"; sourceTree = "<group>"; };
+		41A187817F36B1E11C0BDBC8 /* TagPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TagPill.swift"; path = "Takal/Core/DesignSystem/TagPill.swift"; sourceTree = "<group>"; };
+		22F59E85F78F71850E601F4E /* TakalColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalColors.swift"; path = "Takal/Core/DesignSystem/TakalColors.swift"; sourceTree = "<group>"; };
+		31F3751DB16AC21B5B2073F7 /* TakalSpacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalSpacing.swift"; path = "Takal/Core/DesignSystem/TakalSpacing.swift"; sourceTree = "<group>"; };
+		FE5908A099334879A6B63744 /* TakalTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalTypography.swift"; path = "Takal/Core/DesignSystem/TakalTypography.swift"; sourceTree = "<group>"; };
+		CFEC128A1808E2CD508E949A /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "APIClient.swift"; path = "Takal/Core/Networking/APIClient.swift"; sourceTree = "<group>"; };
+		5F427C06D987643055F33F29 /* NutritionCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NutritionCalculator.swift"; path = "Takal/Core/Nutrition/NutritionCalculator.swift"; sourceTree = "<group>"; };
+		1C7B9B67806EC69DFBFC9B7D /* FoodLogRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FoodLogRecord.swift"; path = "Takal/Core/Persistence/FoodLogRecord.swift"; sourceTree = "<group>"; };
+		9795330CF84C56086041AE41 /* GroceryItemRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GroceryItemRecord.swift"; path = "Takal/Core/Persistence/GroceryItemRecord.swift"; sourceTree = "<group>"; };
+		11B48A78C3D6EA96FFF3A1B7 /* MealPlanRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealPlanRecord.swift"; path = "Takal/Core/Persistence/MealPlanRecord.swift"; sourceTree = "<group>"; };
+		1E882E19BE97E6F6F31EF315 /* PantryItemRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PantryItemRecord.swift"; path = "Takal/Core/Persistence/PantryItemRecord.swift"; sourceTree = "<group>"; };
+		89BFB3688157912D1EFB7B24 /* PendingSyncMutation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PendingSyncMutation.swift"; path = "Takal/Core/Persistence/PendingSyncMutation.swift"; sourceTree = "<group>"; };
+		D4DF030DA75D1B72A39A6DDD /* PlannedMealRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlannedMealRecord.swift"; path = "Takal/Core/Persistence/PlannedMealRecord.swift"; sourceTree = "<group>"; };
+		76BB81249FDCF8022F175450 /* RecipeImportDraftRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeImportDraftRecord.swift"; path = "Takal/Core/Persistence/RecipeImportDraftRecord.swift"; sourceTree = "<group>"; };
+		C24EF7C859E278AD99D3381B /* RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeRecord.swift"; path = "Takal/Core/Persistence/RecipeRecord.swift"; sourceTree = "<group>"; };
+		010AF34045794DF2CF0AD34B /* SharedImportBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SharedImportBridge.swift"; path = "Takal/Core/Persistence/SharedImportBridge.swift"; sourceTree = "<group>"; };
+		61757A72A12C820DAA7C360F /* SyncQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SyncQueueManager.swift"; path = "Takal/Core/Persistence/SyncQueueManager.swift"; sourceTree = "<group>"; };
+		A46040271DD17A6C67B80E7E /* TakalModelContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalModelContainer.swift"; path = "Takal/Core/Persistence/TakalModelContainer.swift"; sourceTree = "<group>"; };
+		68457D044B2E9073AA87B496 /* UserProfileRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "UserProfileRecord.swift"; path = "Takal/Core/Persistence/UserProfileRecord.swift"; sourceTree = "<group>"; };
+		81E54995CFFF94D3BC143298 /* WeightLogRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WeightLogRecord.swift"; path = "Takal/Core/Persistence/WeightLogRecord.swift"; sourceTree = "<group>"; };
+		4CB7D0D36A8769DDCCFB1372 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KeychainStore.swift"; path = "Takal/Core/Security/KeychainStore.swift"; sourceTree = "<group>"; };
+		E4EC3C0515D774BC88D775EA /* ActivityLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ActivityLevel.swift"; path = "Takal/Domain/ActivityLevel.swift"; sourceTree = "<group>"; };
+		9AD83546128710E1E0682EA3 /* BiologicalSex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BiologicalSex.swift"; path = "Takal/Domain/BiologicalSex.swift"; sourceTree = "<group>"; };
+		E24C24BC41CF8131475CD7DD /* FitnessGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FitnessGoal.swift"; path = "Takal/Domain/FitnessGoal.swift"; sourceTree = "<group>"; };
+		2F70AF5133A32A336F6AC40C /* GroceryAggregatorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GroceryAggregatorService.swift"; path = "Takal/Domain/GroceryAggregatorService.swift"; sourceTree = "<group>"; };
+		A55360CE56D75E60BAAD453A /* GroceryCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GroceryCategory.swift"; path = "Takal/Domain/GroceryCategory.swift"; sourceTree = "<group>"; };
+		A7FC734FF4BB4372C056B2A9 /* MealPlanGeneratorService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealPlanGeneratorService.swift"; path = "Takal/Domain/MealPlanGeneratorService.swift"; sourceTree = "<group>"; };
+		BF18B9458258FA79F0FB08C8 /* MealSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealSlot.swift"; path = "Takal/Domain/MealSlot.swift"; sourceTree = "<group>"; };
+		9FB3A37D32147BD54FA18AA8 /* NutritionSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NutritionSummary.swift"; path = "Takal/Domain/NutritionSummary.swift"; sourceTree = "<group>"; };
+		3C90E001D4AED9A516E16BEE /* RecipeImportParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeImportParser.swift"; path = "Takal/Domain/RecipeImportParser.swift"; sourceTree = "<group>"; };
+		AD2CC46E624F744CD7468F74 /* SeedRecipeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SeedRecipeModels.swift"; path = "Takal/Domain/SeedRecipeModels.swift"; sourceTree = "<group>"; };
+		448546186900F765E09D1BE4 /* CookbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CookbookView.swift"; path = "Takal/Features/Cookbook/CookbookView.swift"; sourceTree = "<group>"; };
+		D6892DAF072CF057D3DB2972 /* CreateRecipeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CreateRecipeSheet.swift"; path = "Takal/Features/Cookbook/CreateRecipeSheet.swift"; sourceTree = "<group>"; };
+		0926246672C871B3F4770C92 /* ImportRecipeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ImportRecipeSheet.swift"; path = "Takal/Features/Cookbook/ImportRecipeSheet.swift"; sourceTree = "<group>"; };
+		944671E63A8879D5E7539BA2 /* CookingModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CookingModeView.swift"; path = "Takal/Features/CookingMode/CookingModeView.swift"; sourceTree = "<group>"; };
+		0DE5042818A547E66E3BB215 /* PlannedMealRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlannedMealRowView.swift"; path = "Takal/Features/Dashboard/PlannedMealRowView.swift"; sourceTree = "<group>"; };
+		1B4910BC39FD5F0D4161B258 /* TodayDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TodayDashboardView.swift"; path = "Takal/Features/Dashboard/TodayDashboardView.swift"; sourceTree = "<group>"; };
+		2BCC334C392F44AD84B58F5F /* FoodLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FoodLogView.swift"; path = "Takal/Features/FoodLogging/FoodLogView.swift"; sourceTree = "<group>"; };
+		A02C0FAE02150ABB1B3573EE /* QuickLogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "QuickLogSheet.swift"; path = "Takal/Features/FoodLogging/QuickLogSheet.swift"; sourceTree = "<group>"; };
+		4AE6E8FD41E3277DB0D90CB0 /* AddGroceryItemSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AddGroceryItemSheet.swift"; path = "Takal/Features/GroceryList/AddGroceryItemSheet.swift"; sourceTree = "<group>"; };
+		7AEE63CB934A84AC9DBE51D3 /* GroceryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GroceryListView.swift"; path = "Takal/Features/GroceryList/GroceryListView.swift"; sourceTree = "<group>"; };
+		5C9E32F8A6D81E4C4BC94216 /* MealPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealPlannerView.swift"; path = "Takal/Features/MealPlanner/MealPlannerView.swift"; sourceTree = "<group>"; };
+		C446926CF828C7A6B01B624B /* SwapMealSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SwapMealSheet.swift"; path = "Takal/Features/MealPlanner/SwapMealSheet.swift"; sourceTree = "<group>"; };
+		1BD36150836F4F91682BCD6B /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingView.swift"; path = "Takal/Features/Onboarding/OnboardingView.swift"; sourceTree = "<group>"; };
+		A3BC9F55063561E9B9A44415 /* PantryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PantryView.swift"; path = "Takal/Features/Pantry/PantryView.swift"; sourceTree = "<group>"; };
+		8492BAC7E62347AB3AFDFA8D /* MealPlanSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealPlanSettingsView.swift"; path = "Takal/Features/Profile/MealPlanSettingsView.swift"; sourceTree = "<group>"; };
+		B475C0D6B752A277D9B1323F /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProfileView.swift"; path = "Takal/Features/Profile/ProfileView.swift"; sourceTree = "<group>"; };
+		62E9C5B82E3AEBCDCC789CBE /* ProgressChartsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProgressChartsView.swift"; path = "Takal/Features/Progress/ProgressChartsView.swift"; sourceTree = "<group>"; };
+		693A7B1A864AC330BA95BD30 /* RecipeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeDetailView.swift"; path = "Takal/Features/Recipes/RecipeDetailView.swift"; sourceTree = "<group>"; };
+		7C309579C7CCAF7CC046542F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "Takal/Resources/Assets.xcassets"; sourceTree = "<group>"; };
+		15F55BEE9AC43E3D6C168E96 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Takal/Info.plist"; sourceTree = "<group>"; };
+		34611DD895EC5B90651F3B04 /* Takal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "Takal.entitlements"; path = "Takal/Takal.entitlements"; sourceTree = "<group>"; };
+		20A51BDA69501205B286584B /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShareViewController.swift"; path = "TakalShareExtension/ShareViewController.swift"; sourceTree = "<group>"; };
+		C77A181E8D15B40CA85AAF39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TakalShareExtension/Info.plist"; sourceTree = "<group>"; };
+		C7AC69B00D09D124C924C0A7 /* TakalShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "TakalShareExtension.entitlements"; path = "TakalShareExtension/TakalShareExtension.entitlements"; sourceTree = "<group>"; };
+		A8926FC2C3911F46D923F86C /* GroceryAggregatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GroceryAggregatorTests.swift"; path = "TakalTests/GroceryAggregatorTests.swift"; sourceTree = "<group>"; };
+		940A497BD38E346597C10689 /* MealPlanGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MealPlanGeneratorTests.swift"; path = "TakalTests/MealPlanGeneratorTests.swift"; sourceTree = "<group>"; };
+		A5E93051EFC6BF8D2411DB15 /* NutritionParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NutritionParityTests.swift"; path = "TakalTests/NutritionParityTests.swift"; sourceTree = "<group>"; };
+		B4C5EE83F1E4A118169F61F0 /* RecipeImportParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecipeImportParserTests.swift"; path = "TakalTests/RecipeImportParserTests.swift"; sourceTree = "<group>"; };
+		DE1A1CDCC393F0738C5A5F96 /* SyncQueueManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SyncQueueManagerTests.swift"; path = "TakalTests/SyncQueueManagerTests.swift"; sourceTree = "<group>"; };
+		123F3D249A5BE6627D6C193D /* TakalFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TakalFlowUITests.swift"; path = "TakalUITests/TakalFlowUITests.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2B0E06E4CEA746BF09AF22EB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		935C00A771F2693933A36FC3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1DFCE544BDCB1E6C54DBB5AF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FDAB68FD84D8FA2C061F417A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5928955287B8089ED2177128 = {
+			isa = PBXGroup;
+			children = (
+				1F9A0F71F24B7A0AD60010B0 /* Takal */,
+				197BEE3727D77937891D1BBE /* TakalShareExtension */,
+				B7817A358537506A083035FE /* TakalTests */,
+				F95DA7D78CD755CA3C463C14 /* TakalUITests */,
+				BF7A2D27A78D590BDEF15AF2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BF7A2D27A78D590BDEF15AF2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F024F5B4DCA1A174F61504D1 /* Takal.app */,
+				1F794ABC44C5D2C6BB9708C8 /* TakalShareExtension.appex */,
+				4E6677DBB6CFE5E2E52046E0 /* TakalTests.xctest */,
+				0DE88E10D87135A2A1BF82FB /* TakalUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1F9A0F71F24B7A0AD60010B0 /* Takal */ = {
+			isa = PBXGroup;
+			children = (
+				0C5DDEE5AC8DC58370850318 /* AppContainer.swift */,
+				CD85E2DA082F0D17A71C7FA4 /* RootView.swift */,
+				7203BFDFF24EE11959DD592F /* TakalApp.swift */,
+				A475EB12037D39FD879FE809 /* SeedFilipinoCatalog.swift */,
+				C00FA77864A00AEB498317FE /* MacroProgressBar.swift */,
+				C5135EA18C2EBE51E1790F21 /* NutritionRingView.swift */,
+				7DCBA0F2E395B11BCEC28103 /* PlanningDaysPickerView.swift */,
+				D620CF64F2BDA57703CE53D2 /* RecipeImageView.swift */,
+				41A187817F36B1E11C0BDBC8 /* TagPill.swift */,
+				22F59E85F78F71850E601F4E /* TakalColors.swift */,
+				31F3751DB16AC21B5B2073F7 /* TakalSpacing.swift */,
+				FE5908A099334879A6B63744 /* TakalTypography.swift */,
+				CFEC128A1808E2CD508E949A /* APIClient.swift */,
+				5F427C06D987643055F33F29 /* NutritionCalculator.swift */,
+				1C7B9B67806EC69DFBFC9B7D /* FoodLogRecord.swift */,
+				9795330CF84C56086041AE41 /* GroceryItemRecord.swift */,
+				11B48A78C3D6EA96FFF3A1B7 /* MealPlanRecord.swift */,
+				1E882E19BE97E6F6F31EF315 /* PantryItemRecord.swift */,
+				89BFB3688157912D1EFB7B24 /* PendingSyncMutation.swift */,
+				D4DF030DA75D1B72A39A6DDD /* PlannedMealRecord.swift */,
+				76BB81249FDCF8022F175450 /* RecipeImportDraftRecord.swift */,
+				C24EF7C859E278AD99D3381B /* RecipeRecord.swift */,
+				010AF34045794DF2CF0AD34B /* SharedImportBridge.swift */,
+				61757A72A12C820DAA7C360F /* SyncQueueManager.swift */,
+				A46040271DD17A6C67B80E7E /* TakalModelContainer.swift */,
+				68457D044B2E9073AA87B496 /* UserProfileRecord.swift */,
+				81E54995CFFF94D3BC143298 /* WeightLogRecord.swift */,
+				4CB7D0D36A8769DDCCFB1372 /* KeychainStore.swift */,
+				E4EC3C0515D774BC88D775EA /* ActivityLevel.swift */,
+				9AD83546128710E1E0682EA3 /* BiologicalSex.swift */,
+				E24C24BC41CF8131475CD7DD /* FitnessGoal.swift */,
+				2F70AF5133A32A336F6AC40C /* GroceryAggregatorService.swift */,
+				A55360CE56D75E60BAAD453A /* GroceryCategory.swift */,
+				A7FC734FF4BB4372C056B2A9 /* MealPlanGeneratorService.swift */,
+				BF18B9458258FA79F0FB08C8 /* MealSlot.swift */,
+				9FB3A37D32147BD54FA18AA8 /* NutritionSummary.swift */,
+				3C90E001D4AED9A516E16BEE /* RecipeImportParser.swift */,
+				AD2CC46E624F744CD7468F74 /* SeedRecipeModels.swift */,
+				448546186900F765E09D1BE4 /* CookbookView.swift */,
+				D6892DAF072CF057D3DB2972 /* CreateRecipeSheet.swift */,
+				0926246672C871B3F4770C92 /* ImportRecipeSheet.swift */,
+				944671E63A8879D5E7539BA2 /* CookingModeView.swift */,
+				0DE5042818A547E66E3BB215 /* PlannedMealRowView.swift */,
+				1B4910BC39FD5F0D4161B258 /* TodayDashboardView.swift */,
+				2BCC334C392F44AD84B58F5F /* FoodLogView.swift */,
+				A02C0FAE02150ABB1B3573EE /* QuickLogSheet.swift */,
+				4AE6E8FD41E3277DB0D90CB0 /* AddGroceryItemSheet.swift */,
+				7AEE63CB934A84AC9DBE51D3 /* GroceryListView.swift */,
+				5C9E32F8A6D81E4C4BC94216 /* MealPlannerView.swift */,
+				C446926CF828C7A6B01B624B /* SwapMealSheet.swift */,
+				1BD36150836F4F91682BCD6B /* OnboardingView.swift */,
+				A3BC9F55063561E9B9A44415 /* PantryView.swift */,
+				8492BAC7E62347AB3AFDFA8D /* MealPlanSettingsView.swift */,
+				B475C0D6B752A277D9B1323F /* ProfileView.swift */,
+				62E9C5B82E3AEBCDCC789CBE /* ProgressChartsView.swift */,
+				693A7B1A864AC330BA95BD30 /* RecipeDetailView.swift */,
+				7C309579C7CCAF7CC046542F /* Assets.xcassets */,
+				15F55BEE9AC43E3D6C168E96 /* Info.plist */,
+				34611DD895EC5B90651F3B04 /* Takal.entitlements */,
+			);
+			name = Takal;
+			sourceTree = "<group>";
+		};
+		197BEE3727D77937891D1BBE /* TakalShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				20A51BDA69501205B286584B /* ShareViewController.swift */,
+				C77A181E8D15B40CA85AAF39 /* Info.plist */,
+				C7AC69B00D09D124C924C0A7 /* TakalShareExtension.entitlements */,
+			);
+			name = TakalShareExtension;
+			sourceTree = "<group>";
+		};
+		B7817A358537506A083035FE /* TakalTests */ = {
+			isa = PBXGroup;
+			children = (
+				A8926FC2C3911F46D923F86C /* GroceryAggregatorTests.swift */,
+				940A497BD38E346597C10689 /* MealPlanGeneratorTests.swift */,
+				A5E93051EFC6BF8D2411DB15 /* NutritionParityTests.swift */,
+				B4C5EE83F1E4A118169F61F0 /* RecipeImportParserTests.swift */,
+				DE1A1CDCC393F0738C5A5F96 /* SyncQueueManagerTests.swift */,
+			);
+			name = TakalTests;
+			sourceTree = "<group>";
+		};
+		F95DA7D78CD755CA3C463C14 /* TakalUITests */ = {
+			isa = PBXGroup;
+			children = (
+				123F3D249A5BE6627D6C193D /* TakalFlowUITests.swift */,
+			);
+			name = TakalUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		94EBB4829BACE22DE874E6C8 /* Takal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C9CDE8CCC1DB79E9A2AC721A /* Build configuration list for PBXNativeTarget "Takal" */;
+			buildPhases = (
+				ADED5666E3AFC6A59742B894 /* Sources */,
+				2B0E06E4CEA746BF09AF22EB /* Frameworks */,
+				D153AC7A53FD9A54260CB9A7 /* Resources */,
+				DE9814CF4466F92F7A08B422 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				68B752BFF7BEC6DE24386123 /* PBXTargetDependency */,
+			);
+			name = Takal;
+			productName = Takal;
+			productReference = F024F5B4DCA1A174F61504D1 /* Takal.app */;
+			productType = "com.apple.product-type.application";
+		};
+		49BC1095DFDB0C88955984CA /* TakalShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 564E0DC58C0C91DFC332DE7A /* Build configuration list for PBXNativeTarget "TakalShareExtension" */;
+			buildPhases = (
+				006CF5F4098A533A0060A698 /* Sources */,
+				935C00A771F2693933A36FC3 /* Frameworks */,
+				A65F5D46423539EEF7867B72 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TakalShareExtension;
+			productName = TakalShareExtension;
+			productReference = 1F794ABC44C5D2C6BB9708C8 /* TakalShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		94F4C6D08112EA6829CAFAF6 /* TakalTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 687515D46ED42E92FFC220C3 /* Build configuration list for PBXNativeTarget "TakalTests" */;
+			buildPhases = (
+				476F21B49917182BF435E4DA /* Sources */,
+				1DFCE544BDCB1E6C54DBB5AF /* Frameworks */,
+				9355AEBEA9970CA8E8E3E928 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F0AE231A6F9B6CA7F02F6C75 /* PBXTargetDependency */,
+			);
+			name = TakalTests;
+			productName = TakalTests;
+			productReference = 4E6677DBB6CFE5E2E52046E0 /* TakalTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1575DAE84FAF521D025140A0 /* TakalUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E2BAEAD493C3FB8B2BDF3CE /* Build configuration list for PBXNativeTarget "TakalUITests" */;
+			buildPhases = (
+				53CB39E62D42130973F57CA8 /* Sources */,
+				FDAB68FD84D8FA2C061F417A /* Frameworks */,
+				3E88C6B098B6DA4AF0C2B7CC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A6E0B37E28562547444E287B /* PBXTargetDependency */,
+			);
+			name = TakalUITests;
+			productName = TakalUITests;
+			productReference = 0DE88E10D87135A2A1BF82FB /* TakalUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					94F4C6D08112EA6829CAFAF6 = {
+						TestTargetID = 94EBB4829BACE22DE874E6C8;
+					};
+					1575DAE84FAF521D025140A0 = {
+						TestTargetID = 94EBB4829BACE22DE874E6C8;
+					};
+				};
+			};
+			buildConfigurationList = 4623F89214148A3820E2F59A /* Build configuration list for PBXProject "Takal" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5928955287B8089ED2177128;
+			productRefGroup = BF7A2D27A78D590BDEF15AF2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				94EBB4829BACE22DE874E6C8 /* Takal */,
+				49BC1095DFDB0C88955984CA /* TakalShareExtension */,
+				94F4C6D08112EA6829CAFAF6 /* TakalTests */,
+				1575DAE84FAF521D025140A0 /* TakalUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D153AC7A53FD9A54260CB9A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85C24DBAD327CB0010AD7A45 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A65F5D46423539EEF7867B72 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9355AEBEA9970CA8E8E3E928 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3E88C6B098B6DA4AF0C2B7CC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		ADED5666E3AFC6A59742B894 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72BDD439A392D1CB4069E3DC /* AppContainer.swift */,
+				CA58C3360AA3AFEAD9339524 /* RootView.swift */,
+				38FCC2CBA4112E785F27F552 /* TakalApp.swift */,
+				6DD7B22F97AA48CADE354920 /* SeedFilipinoCatalog.swift */,
+				2BD76F8F01B446127F8DD8EA /* MacroProgressBar.swift */,
+				01C733A9B8522E7BAD911A69 /* NutritionRingView.swift */,
+				6CDA3FA4EF3C15DB0F5C58D6 /* PlanningDaysPickerView.swift */,
+				B54677E4847BF401FF0026AA /* RecipeImageView.swift */,
+				B39808E584393562761590C9 /* TagPill.swift */,
+				4EEF32E2349E10B37110B522 /* TakalColors.swift */,
+				76C7AC0B19940D164FA84920 /* TakalSpacing.swift */,
+				D70AC42AD615FC59F1B41102 /* TakalTypography.swift */,
+				AF36180ED862554809420B9F /* APIClient.swift */,
+				63760B882BD831E861417B90 /* NutritionCalculator.swift */,
+				30C351212F31447950A24A38 /* FoodLogRecord.swift */,
+				CF7D19B6A0695C37EB5AC2A2 /* GroceryItemRecord.swift */,
+				B0391D13F3864375ED8AA9EC /* MealPlanRecord.swift */,
+				99D0A564D9FF23551BE0A4E9 /* PantryItemRecord.swift */,
+				A3A0E6E3469AAC3FE46E50A1 /* PendingSyncMutation.swift */,
+				B7FA7394E5DEB0CD420BDD55 /* PlannedMealRecord.swift */,
+				ADA0C85CF2B88F3A0A673729 /* RecipeImportDraftRecord.swift */,
+				DC30F4E78C75803A74684BBF /* RecipeRecord.swift */,
+				756338B19254BC5126FBE95C /* SharedImportBridge.swift */,
+				55AA93E9F9F8822FAFE0BF15 /* SyncQueueManager.swift */,
+				9C5829027858B8788FB4549E /* TakalModelContainer.swift */,
+				186827E765A5214CC68EFF9C /* UserProfileRecord.swift */,
+				382A6652566C7BA1A624542A /* WeightLogRecord.swift */,
+				9C9712F7F10F59696128F232 /* KeychainStore.swift */,
+				5CDE906F8E09952D43E2330D /* ActivityLevel.swift */,
+				AF778B0F0973A4797C9CCD43 /* BiologicalSex.swift */,
+				406CBFBAB3E39D91064319B4 /* FitnessGoal.swift */,
+				482DCC7C518C43CE66D46E1D /* GroceryAggregatorService.swift */,
+				28A75AE2769108FF5994ADC5 /* GroceryCategory.swift */,
+				A03D445CF1E14E4659153A38 /* MealPlanGeneratorService.swift */,
+				60A9D4E35B408708DC647B0D /* MealSlot.swift */,
+				8081F60FFD6A893F41F6AE76 /* NutritionSummary.swift */,
+				99A2CF022E589DA3964E1E46 /* RecipeImportParser.swift */,
+				1AB666ECA301AD09A30AAB6A /* SeedRecipeModels.swift */,
+				6D944B68FA4AEDE68F04556A /* CookbookView.swift */,
+				4531BA50A6073C93EA277139 /* CreateRecipeSheet.swift */,
+				3C098E0AA96196311FED8231 /* ImportRecipeSheet.swift */,
+				5DC6C477170BC860E7F706DD /* CookingModeView.swift */,
+				7728F0CE0C21107965A64CCE /* PlannedMealRowView.swift */,
+				224819E514B1FA623610058C /* TodayDashboardView.swift */,
+				1AF43EE2BFF36104E6D688E2 /* FoodLogView.swift */,
+				F74DD94B8AF558EE50235C24 /* QuickLogSheet.swift */,
+				6AE23222A4857F068A3490CD /* AddGroceryItemSheet.swift */,
+				9BF491006DC9DE8BBBBE6AA8 /* GroceryListView.swift */,
+				1B851E5CCB20ED048A50497B /* MealPlannerView.swift */,
+				F6AD4164C631B4B5C13046E6 /* SwapMealSheet.swift */,
+				9D3709B36DA9939B07C21D58 /* OnboardingView.swift */,
+				3DA015E0753C850A3EE6B3A2 /* PantryView.swift */,
+				44761A5C8775D525FC4FE2B9 /* MealPlanSettingsView.swift */,
+				309904EFF999F80AB9E0C52C /* ProfileView.swift */,
+				50C7388C8823FDB13F668E0A /* ProgressChartsView.swift */,
+				AF400D80C0C4AD5EB5DA13A0 /* RecipeDetailView.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		006CF5F4098A533A0060A698 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E36042EEF08A1AB24876CBBC /* ShareViewController.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		476F21B49917182BF435E4DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B5AF44EC79EE07B3CDA9BB4 /* GroceryAggregatorTests.swift */,
+				D0F487C4301122E65DC4390B /* MealPlanGeneratorTests.swift */,
+				3A9D9268060ED2174EB508A8 /* NutritionParityTests.swift */,
+				4A29E8B34164BA56E2D70169 /* RecipeImportParserTests.swift */,
+				AB4EDCBE3D9D54975706CB70 /* SyncQueueManagerTests.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		53CB39E62D42130973F57CA8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				522A6C59CCEC406D8E4A49FA /* TakalFlowUITests.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		68B752BFF7BEC6DE24386123 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 49BC1095DFDB0C88955984CA /* TakalShareExtension */;
+			targetProxy = 0E637058D20BC76A77727C58 /* PBXContainerItemProxy */;
+		};
+		F0AE231A6F9B6CA7F02F6C75 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 94EBB4829BACE22DE874E6C8 /* Takal */;
+			targetProxy = 8D6814E395AB25F7CAFC3F20 /* PBXContainerItemProxy */;
+		};
+		A6E0B37E28562547444E287B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 94EBB4829BACE22DE874E6C8 /* Takal */;
+			targetProxy = 7B54B74D477F45C1EEDF12D4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		EC86DC4F4B4C60C3EC031655 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7BF40F069D95C38DE60AA602 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		0E2C34F1297FDA23471ED036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Takal/Takal.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Takal/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		EF9514779574EA0F34B6605F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Takal/Takal.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Takal/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		1022ACBD95B3E6B766C5839E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TakalShareExtension/TakalShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TakalShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		097BA50774F5506F2C26952B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TakalShareExtension/TakalShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TakalShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		35ED8B55E93188EF864DBBDD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Takal.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Takal";
+			};
+			name = Debug;
+		};
+		44D1C74BA35D09988F15E4C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Takal.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Takal";
+			};
+			name = Release;
+		};
+		1123977126EA2E1440D2FD80 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = Takal;
+			};
+			name = Debug;
+		};
+		89CC623CD25AC224EB73B16D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.takal.app.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = Takal;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4623F89214148A3820E2F59A /* Build configuration list for PBXProject "Takal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC86DC4F4B4C60C3EC031655 /* Debug */,
+				7BF40F069D95C38DE60AA602 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C9CDE8CCC1DB79E9A2AC721A /* Build configuration list for PBXNativeTarget "Takal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0E2C34F1297FDA23471ED036 /* Debug */,
+				EF9514779574EA0F34B6605F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		564E0DC58C0C91DFC332DE7A /* Build configuration list for PBXNativeTarget "TakalShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1022ACBD95B3E6B766C5839E /* Debug */,
+				097BA50774F5506F2C26952B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		687515D46ED42E92FFC220C3 /* Build configuration list for PBXNativeTarget "TakalTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				35ED8B55E93188EF864DBBDD /* Debug */,
+				44D1C74BA35D09988F15E4C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E2BAEAD493C3FB8B2BDF3CE /* Build configuration list for PBXNativeTarget "TakalUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1123977126EA2E1440D2FD80 /* Debug */,
+				89CC623CD25AC224EB73B16D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
