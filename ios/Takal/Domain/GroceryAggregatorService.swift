@@ -20,17 +20,100 @@ public struct AggregatedGroceryItem: Equatable, Identifiable, Sendable {
     public let suggestedPurchaseLabel: String
     public let estimatedPricePHP: Double
     public let unitLabel: String
+    public let usedInRecipes: [String]
+
+    public init(
+        id: String,
+        name: String,
+        category: GroceryCategory,
+        requiredGrams: Double,
+        pantryDeductedGrams: Double,
+        netNeededGrams: Double,
+        suggestedPurchaseLabel: String,
+        estimatedPricePHP: Double,
+        unitLabel: String,
+        usedInRecipes: [String] = []
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.requiredGrams = requiredGrams
+        self.pantryDeductedGrams = pantryDeductedGrams
+        self.netNeededGrams = netNeededGrams
+        self.suggestedPurchaseLabel = suggestedPurchaseLabel
+        self.estimatedPricePHP = estimatedPricePHP
+        self.unitLabel = unitLabel
+        self.usedInRecipes = usedInRecipes
+    }
 
     public var neededDisplayLabel: String {
         let neededText = GroceryAggregatorService.formatGramsOrKg(netNeededGrams)
         return "\(neededText) needed · Buy \(suggestedPurchaseLabel)"
     }
+
+    public var usageNote: String? {
+        GroceryAggregatorService.formatUsageNote(recipes: usedInRecipes)
+    }
 }
 
 public enum GroceryAggregatorService {
+    private struct CanonicalIngredient: Sendable {
+        let key: String
+        let displayName: String
+        let category: GroceryCategory?
+    }
+
+    private static let canonicalCatalog: [String: CanonicalIngredient] = {
+        let entries: [(aliases: [String], key: String, displayName: String, category: GroceryCategory?)] = [
+            (["onion", "onions", "red onion", "red onions", "white onion", "white onions", "yellow onion", "yellow onions", "sibuyas"], "onion", "Onion (Sibuyas)", .vegetables),
+            (["scallion", "scallions", "spring onion", "spring onions", "green onion", "green onions", "sibuyas dahon"], "scallions", "Scallions (Spring Onion)", .vegetables),
+            (["garlic", "bawang", "garlic cloves"], "garlic", "Garlic (Bawang)", .vegetables),
+            (["ginger", "luya"], "ginger", "Ginger (Luya)", .vegetables),
+            (["tomato", "tomatoes", "kamatis"], "tomatoes", "Tomatoes (Kamatis)", .vegetables),
+            (["calamansi", "kalamansi", "calamansi juice"], "calamansi", "Calamansi", .vegetables),
+            (["sitaw", "string bean", "string beans", "yardlong bean", "yardlong beans"], "sitaw", "String Beans (Sitaw)", .vegetables),
+            (["labanos", "radish", "white radish", "daikon"], "labanos", "Radish (Labanos)", .vegetables),
+            (["kalabasa", "squash", "kabocha"], "kalabasa", "Squash (Kalabasa)", .vegetables),
+            (["talong", "eggplant", "eggplants"], "eggplant", "Eggplant (Talong)", .vegetables),
+            (["okra"], "okra", "Okra", .vegetables),
+            (["kangkong", "water spinach"], "kangkong", "Kangkong (Water Spinach)", .vegetables),
+            (["pechay", "bok choy"], "pechay", "Pechay (Bok Choy)", .vegetables),
+            (["malunggay", "malunggay leaves", "moringa", "moringa leaves"], "malunggay", "Malunggay Leaves", .vegetables),
+            (["cucumber", "pipino"], "cucumber", "Cucumber (Pipino)", .vegetables),
+            (["white rice", "rice", "bigas"], "white rice", "White Rice", .riceGrains),
+            (["glutinous rice", "malagkit", "sticky rice"], "glutinous rice", "Glutinous Rice (Malagkit)", .riceGrains),
+            (["soy sauce", "toyo"], "soy sauce", "Soy Sauce (Toyo)", .seasoningsCondiments),
+            (["vinegar", "cane vinegar", "suka", "white vinegar"], "vinegar", "Cane Vinegar (Suka)", .seasoningsCondiments),
+            (["cooking oil", "vegetable oil", "oil", "mantika"], "cooking oil", "Cooking Oil", .pantryEssentials),
+            (["chicken egg", "chicken eggs", "egg", "eggs", "itlog"], "chicken eggs", "Chicken Eggs", .eggsDairy),
+            (["chicken thigh", "chicken thighs"], "chicken thigh", "Chicken Thigh", .meatPoultry),
+            (["chicken breast", "chicken breasts", "chicken breast fillet", "chicken breast fillets"], "chicken breast", "Chicken Breast", .meatPoultry),
+            (["pork shoulder", "lean pork shoulder", "kasim"], "pork shoulder", "Pork Shoulder (Kasim)", .meatPoultry),
+            (["bangus", "milkfish"], "bangus", "Bangus (Milkfish)", .fishSeafood),
+            (["firm tofu", "tofu", "tokwa"], "tofu", "Firm Tofu (Tokwa)", .pantryEssentials),
+            (["mung bean", "mung beans", "munggo", "monggo"], "mung beans", "Mung Beans (Munggo)", .pantryEssentials),
+            (["shrimp paste", "bagoong", "bagoong alamang"], "shrimp paste", "Shrimp Paste (Bagoong Alamang)", .seasoningsCondiments),
+        ]
+
+        var table: [String: CanonicalIngredient] = [:]
+        for entry in entries {
+            let canonical = CanonicalIngredient(
+                key: entry.key,
+                displayName: entry.displayName,
+                category: entry.category
+            )
+            for alias in entry.aliases {
+                table[alias] = canonical
+            }
+        }
+        return table
+    }()
+
     /// Aggregates weekly planned meals into a grocery list.
-    /// - Deduplicates batch leftovers that reference an already-counted primary cook batch when `deduplicateBatchLeftovers` is true
-    ///   (or counts each serving proportionally while merging identical ingredients).
+    /// - Splits compound ingredients (e.g. "Red Onion & Calamansi", "Kalabasa, Sitaw, Okra & Talong")
+    ///   and merges duplicate/synonym variants deterministically.
+    /// - Tracks which recipes each grocery item is for.
+    /// - Deduplicates batch leftovers that reference an already-counted primary cook batch.
     /// - Deducts available pantry stock.
     /// - Rounds suggested purchase quantities to practical Philippine market/grocery pack sizes.
     public static func aggregate(
@@ -44,12 +127,18 @@ public enum GroceryAggregatorService {
             var totalGrams: Double
             var totalPricePHP: Double
             var unit: String
+            var usedInRecipes: [String]
         }
 
         var map: [String: Accumulator] = [:]
         var countedBatchGroups: Set<String> = []
 
-        for meal in plannedMeals {
+        let orderedMeals = plannedMeals.sorted { lhs, rhs in
+            if lhs.dayIndex != rhs.dayIndex { return lhs.dayIndex < rhs.dayIndex }
+            return lhs.slot.sortOrder < rhs.slot.sortOrder
+        }
+
+        for meal in orderedMeals {
             guard let recipe = recipesByID[meal.recipeID] else { continue }
 
             // When a meal is marked as a leftover from an already-cooked batch group whose full batch
@@ -61,7 +150,7 @@ public enum GroceryAggregatorService {
             let servingScale: Double
             if let batchID = meal.batchGroupID, !meal.isLeftover {
                 countedBatchGroups.insert(batchID)
-                let batchServingsCount = plannedMeals
+                let batchServingsCount = orderedMeals
                     .filter { $0.batchGroupID == batchID }
                     .reduce(0.0) { $0 + $1.servings }
                 servingScale = batchServingsCount / Double(max(recipe.defaultServings, 1))
@@ -70,22 +159,32 @@ public enum GroceryAggregatorService {
             }
 
             for ingredient in recipe.ingredients {
-                let key = normalizeKey(ingredient.name)
-                let grams = ingredient.gramsEquivalent * servingScale
-                let price = ingredient.estimatedPricePHP * servingScale
+                let components = splitCompoundIngredient(ingredient.name)
+                let splitCount = Double(max(components.count, 1))
+                let gramsPerComponent = (ingredient.gramsEquivalent * servingScale) / splitCount
+                let pricePerComponent = (ingredient.estimatedPricePHP * servingScale) / splitCount
 
-                if var existing = map[key] {
-                    existing.totalGrams += grams
-                    existing.totalPricePHP += price
-                    map[key] = existing
-                } else {
-                    map[key] = Accumulator(
-                        displayName: ingredient.name,
-                        category: ingredient.category,
-                        totalGrams: grams,
-                        totalPricePHP: price,
-                        unit: ingredient.unit
-                    )
+                for rawComponent in components {
+                    let canonical = canonicalizeIngredient(rawComponent, fallbackCategory: ingredient.category)
+                    let key = canonical.key
+
+                    if var existing = map[key] {
+                        existing.totalGrams += gramsPerComponent
+                        existing.totalPricePHP += pricePerComponent
+                        if !existing.usedInRecipes.contains(recipe.title) {
+                            existing.usedInRecipes.append(recipe.title)
+                        }
+                        map[key] = existing
+                    } else {
+                        map[key] = Accumulator(
+                            displayName: canonical.displayName,
+                            category: canonical.category ?? ingredient.category,
+                            totalGrams: gramsPerComponent,
+                            totalPricePHP: pricePerComponent,
+                            unit: ingredient.unit,
+                            usedInRecipes: [recipe.title]
+                        )
+                    }
                 }
             }
         }
@@ -93,21 +192,29 @@ public enum GroceryAggregatorService {
         // Build mutable pantry pool so shared staples (e.g. "White Rice") deduct accurately across
         // multiple recipe variants (e.g. "White Rice (uncooked)" & "White Rice (for Sinangag)")
         var pantryPool: [(key: String, aliases: [String], remainingGrams: Double)] = []
-        var consolidatedPantry: [String: Double] = [:]
+        var consolidatedPantry: [String: (aliases: Set<String>, grams: Double)] = [:]
         for stock in pantryStock where stock.availableGrams > 0 {
-            let key = normalizeKey(stock.ingredientName)
-            consolidatedPantry[key, default: 0] += stock.availableGrams
+            let canonical = canonicalizeIngredient(stock.ingredientName, fallbackCategory: .pantryEssentials)
+            let rawAliases = extractAliases(from: normalizeKey(stock.ingredientName))
+            let canonicalAliases = extractAliases(from: normalizeKey(canonical.displayName))
+            var allAliases = Set(rawAliases + canonicalAliases + [canonical.key])
+            if let existing = consolidatedPantry[canonical.key] {
+                allAliases.formUnion(existing.aliases)
+                consolidatedPantry[canonical.key] = (aliases: allAliases, grams: existing.grams + stock.availableGrams)
+            } else {
+                consolidatedPantry[canonical.key] = (aliases: allAliases, grams: stock.availableGrams)
+            }
         }
-        for (key, grams) in consolidatedPantry.sorted(by: { $0.key < $1.key }) {
-            pantryPool.append((key: key, aliases: extractAliases(from: key), remainingGrams: grams))
+        for (key, entry) in consolidatedPantry.sorted(by: { $0.key < $1.key }) {
+            pantryPool.append((key: key, aliases: Array(entry.aliases).sorted(), remainingGrams: entry.grams))
         }
 
         var items: [AggregatedGroceryItem] = []
         for (key, acc) in map.sorted(by: { $0.key < $1.key }) {
-            let itemAliases = extractAliases(from: key)
+            let itemAliases = Array(Set(extractAliases(from: normalizeKey(acc.displayName)) + [key]))
             var deducted = 0.0
 
-            // 1. Exact key match first
+            // 1. Exact canonical key match first
             if let exactIdx = pantryPool.firstIndex(where: { $0.key == key && $0.remainingGrams > 0 }) {
                 let used = min(acc.totalGrams, pantryPool[exactIdx].remainingGrams)
                 deducted += used
@@ -146,7 +253,8 @@ public enum GroceryAggregatorService {
                     netNeededGrams: netGrams,
                     suggestedPurchaseLabel: purchaseLabel,
                     estimatedPricePHP: max(5, netPrice),
-                    unitLabel: acc.unit
+                    unitLabel: acc.unit,
+                    usedInRecipes: acc.usedInRecipes
                 )
             )
         }
@@ -157,6 +265,175 @@ public enum GroceryAggregatorService {
             }
             return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
         }
+    }
+
+    public static func formatUsageNote(recipes: [String]) -> String? {
+        guard !recipes.isEmpty else { return nil }
+        if recipes.count <= 3 {
+            return "For \(recipes.joined(separator: ", "))"
+        }
+        let shown = recipes.prefix(3).joined(separator: ", ")
+        return "For \(shown) +\(recipes.count - 3) more"
+    }
+
+    /// Splits compound ingredient names (outside parentheses) into atomic ingredients.
+    /// Examples:
+    /// - "Kalabasa, Sitaw, Okra & Talong" -> ["Kalabasa", "Sitaw", "Okra", "Talong"]
+    /// - "Sitaw & Labanos Mix" -> ["Sitaw", "Labanos"]
+    /// - "Chicken Thigh & Breast" -> ["Chicken Thigh", "Chicken Breast"]
+    /// - "Glutinous & White Rice Mix" -> ["Glutinous Rice", "White Rice"]
+    /// - "Bangus (Milkfish, sliced)" -> ["Bangus (Milkfish, sliced)"] (parenthetical preserved)
+    internal static func splitCompoundIngredient(_ rawName: String) -> [String] {
+        let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+
+        // Split on top-level "," or "&" or " and " outside parentheses
+        var parts: [String] = []
+        var current = ""
+        var parenDepth = 0
+        let chars = Array(trimmed)
+        var i = 0
+
+        while i < chars.count {
+            let ch = chars[i]
+            if ch == "(" {
+                parenDepth += 1
+                current.append(ch)
+                i += 1
+            } else if ch == ")" {
+                parenDepth = max(0, parenDepth - 1)
+                current.append(ch)
+                i += 1
+            } else if parenDepth == 0 && (ch == "," || ch == "&") {
+                let piece = current.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !piece.isEmpty { parts.append(piece) }
+                current = ""
+                i += 1
+            } else if parenDepth == 0 && ch == " " {
+                // Check for " and " (case-insensitive)
+                if i + 5 <= chars.count {
+                    let slice = String(chars[i..<(i + 5)]).lowercased()
+                    if slice == " and " {
+                        let piece = current.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !piece.isEmpty { parts.append(piece) }
+                        current = ""
+                        i += 5
+                        continue
+                    }
+                }
+                current.append(ch)
+                i += 1
+            } else {
+                current.append(ch)
+                i += 1
+            }
+        }
+        let tail = current.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !tail.isEmpty { parts.append(tail) }
+
+        guard parts.count > 1 else { return [trimmed] }
+
+        // Strip trailing " mix" on the final component when splitting a combo (e.g. "Sitaw & Labanos Mix")
+        if var last = parts.last {
+            if last.lowercased().hasSuffix(" mix") {
+                last = String(last.dropLast(4)).trimmingCharacters(in: .whitespacesAndNewlines)
+                parts[parts.count - 1] = last
+            }
+        }
+
+        // Propagate shared prefix or suffix modifiers for 2-part compounds like:
+        // "Chicken Thigh & Breast" -> ["Chicken Thigh", "Chicken Breast"]
+        // "Glutinous & White Rice" -> ["Glutinous Rice", "White Rice"]
+        if parts.count == 2 {
+            let firstWords = parts[0].split(separator: " ").map(String.init)
+            let secondWords = parts[1].split(separator: " ").map(String.init)
+
+            let sharedPrefixes: Set<String> = ["chicken", "pork", "beef", "lean"]
+            if firstWords.count >= 2, secondWords.count == 1,
+               sharedPrefixes.contains(firstWords[0].lowercased()) {
+                parts[1] = "\(firstWords[0]) \(parts[1])"
+            }
+
+            let sharedSuffixes: Set<String> = ["rice", "oil", "sauce", "vinegar", "beans", "leaves", "onion", "onions", "pepper", "peppers"]
+            if firstWords.count == 1, secondWords.count >= 2,
+               let suffix = secondWords.last,
+               sharedSuffixes.contains(suffix.lowercased()) {
+                parts[0] = "\(parts[0]) \(suffix)"
+            }
+        }
+
+        let cleaned = parts.filter { !$0.isEmpty }
+        return cleaned.isEmpty ? [trimmed] : cleaned
+    }
+
+    private static func canonicalizeIngredient(
+        _ rawName: String,
+        fallbackCategory: GroceryCategory
+    ) -> CanonicalIngredient {
+        let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalized = normalizeKey(trimmed)
+        let aliases = extractAliases(from: normalized)
+
+        // 1. Direct lookup across extracted aliases (base name + non-qualifier parentheticals)
+        for alias in aliases {
+            if let hit = canonicalCatalog[alias] {
+                return hit
+            }
+            let singular = singularizeSimple(alias)
+            if let hit = canonicalCatalog[singular] {
+                return hit
+            }
+        }
+
+        // 2. Fallback: strip preparation-only parentheticals from display name & normalize key
+        let cleanDisplay = stripPreparationParentheticals(from: trimmed)
+        let fallbackKey = singularizeSimple(normalizeKey(cleanDisplay))
+        return CanonicalIngredient(
+            key: fallbackKey.isEmpty ? normalized : fallbackKey,
+            displayName: cleanDisplay.isEmpty ? trimmed : cleanDisplay,
+            category: fallbackCategory
+        )
+    }
+
+    private static let preparationQualifiers: Set<String> = [
+        "uncooked", "cooked", "boiled", "skinless", "boneless", "shredded",
+        "sliced", "thinly sliced", "sliced into rings", "diced", "minced",
+        "chopped", "crushed", "peeled", "fresh", "for sinangag", "fillet"
+    ]
+
+    private static func stripPreparationParentheticals(from text: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: #"\s*\(([^)]+)\)"#) else {
+            return text
+        }
+        var result = text
+        let matches = regex.matches(in: result, range: NSRange(result.startIndex..<result.endIndex, in: result))
+        for match in matches.reversed() where match.numberOfRanges > 1 {
+            guard let innerRange = Range(match.range(at: 1), in: result),
+                  let fullRange = Range(match.range(at: 0), in: result) else { continue }
+            let inner = normalizeKey(String(result[innerRange]))
+            if preparationQualifiers.contains(inner) {
+                result.removeSubrange(fullRange)
+            }
+        }
+        return result.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func singularizeSimple(_ phrase: String) -> String {
+        let words = phrase.split(separator: " ").map(String.init)
+        guard let last = words.last, last.count > 3 else { return phrase }
+        let singularLast: String
+        if last.hasSuffix("oes") && last.count > 4 {
+            singularLast = String(last.dropLast(2))
+        } else if last.hasSuffix("ies") && last.count > 4 {
+            singularLast = String(last.dropLast(3)) + "y"
+        } else if last.hasSuffix("s") && !last.hasSuffix("ss") && !last.hasSuffix("us") && !last.hasSuffix("is") {
+            singularLast = String(last.dropLast())
+        } else {
+            return phrase
+        }
+        var updated = words
+        updated[updated.count - 1] = singularLast
+        return updated.joined(separator: " ")
     }
 
     public static func formatGramsOrKg(_ grams: Double) -> String {
@@ -226,8 +503,7 @@ public enum GroceryAggregatorService {
                 if let innerRange = Range(match.range(at: 1), in: trimmed) {
                     let inner = normalizeKey(String(trimmed[innerRange]))
                     // Skip preparation-only qualifiers like "uncooked", "skinless", "sliced"
-                    let qualifiers: Set<String> = ["uncooked", "cooked", "skinless", "sliced", "for sinangag", "thinly sliced", "sliced into rings"]
-                    if !inner.isEmpty && !qualifiers.contains(inner) && !aliases.contains(inner) {
+                    if !inner.isEmpty && !preparationQualifiers.contains(inner) && !aliases.contains(inner) {
                         aliases.append(inner)
                     }
                 }

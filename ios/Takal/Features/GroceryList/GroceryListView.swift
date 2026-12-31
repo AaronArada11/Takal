@@ -59,7 +59,8 @@ public struct GroceryListView: View {
             lines.append("[\(category.displayName)]")
             for item in catItems {
                 let mark = item.isChecked ? "[x]" : "[ ]"
-                lines.append("\(mark) \(item.name) — \(item.neededDisplayLabel) (\(TakalFormatters.php(item.actualPricePHP ?? item.estimatedPricePHP)))")
+                let noteSuffix = item.usageNote.map { " · \($0)" } ?? ""
+                lines.append("\(mark) \(item.name) — \(item.neededDisplayLabel) (\(TakalFormatters.php(item.actualPricePHP ?? item.estimatedPricePHP)))\(noteSuffix)")
             }
             lines.append("")
         }
@@ -363,6 +364,13 @@ public struct GroceryListView: View {
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(TakalColors.inkSecondary)
+
+                if let usageNote = item.usageNote, !usageNote.isEmpty {
+                    Text(usageNote)
+                        .font(.caption2)
+                        .foregroundStyle(TakalColors.inkSecondary.opacity(0.85))
+                        .lineLimit(2)
+                }
 
                 if item.pantryDeductedGrams > 0 {
                     Label("Pantry deducted \(GroceryAggregatorService.formatGramsOrKg(item.pantryDeductedGrams))", systemImage: "cabinet")

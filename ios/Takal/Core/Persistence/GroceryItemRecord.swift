@@ -15,6 +15,7 @@ public final class GroceryItemRecord {
     public var actualPricePHP: Double?
     public var isChecked: Bool
     public var isCustom: Bool
+    public var usageNote: String?
 
     public init(
         id: String = UUID().uuidString,
@@ -28,7 +29,8 @@ public final class GroceryItemRecord {
         estimatedPricePHP: Double,
         actualPricePHP: Double? = nil,
         isChecked: Bool = false,
-        isCustom: Bool = false
+        isCustom: Bool = false,
+        usageNote: String? = nil
     ) {
         self.id = id
         self.mealPlanID = mealPlanID
@@ -42,6 +44,7 @@ public final class GroceryItemRecord {
         self.actualPricePHP = actualPricePHP
         self.isChecked = isChecked
         self.isCustom = isCustom
+        self.usageNote = usageNote
     }
 
     public var category: GroceryCategory {

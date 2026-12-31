@@ -96,4 +96,83 @@ final class GroceryAggregatorTests: XCTestCase {
         XCTAssertTrue(aggregated.contains { $0.name.localizedCaseInsensitiveContains("Chicken Thigh") })
         XCTAssertTrue(aggregated.contains { $0.name.localizedCaseInsensitiveContains("Vinegar") })
     }
+
+    func testCompoundSplittingDeduplicationAndUsageNotes() {
+        let recipesByID = Dictionary(uniqueKeysWithValues: SeedFilipinoCatalog.recipes.map { ($0.id, $0) })
+
+        let meals = [
+            GeneratedPlannedMeal(dayIndex: 0, slot: .breakfast, recipeID: "fil-tuna-pandesal", servings: 2, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 0, slot: .lunch, recipeID: "fil-tokwat-baboy", servings: 3, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 0, slot: .dinner, recipeID: "fil-ginisang-munggo", servings: 4, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 1, slot: .lunch, recipeID: "fil-sinigang-baboy", servings: 4, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 1, slot: .dinner, recipeID: "fil-pinakbet", servings: 4, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 2, slot: .breakfast, recipeID: "fil-tortang-talong", servings: 2, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 2, slot: .dinner, recipeID: "fil-arroz-caldo", servings: 4, isLocked: false, isLeftover: false, batchGroupID: nil),
+            GeneratedPlannedMeal(dayIndex: 3, slot: .lunch, recipeID: "fil-tinolang-manok", servings: 4, isLocked: false, isLeftover: false, batchGroupID: nil)
+        ]
+
+        // Pantry has Garlic (Bawang) — should deduct ONLY garlic, not tomatoes/onion/ginger
+        let pantry = [
+            PantryStockInput(ingredientName: "Garlic (Bawang)", availableGrams: 200)
+        ]
+
+        let aggregated = GroceryAggregatorService.aggregate(
+            plannedMeals: meals,
+            recipesByID: recipesByID,
+            pantryStock: pantry
+        )
+
+        // Zero compound names should remain
+        XCTAssertFalse(aggregated.contains { $0.name.contains("&") })
+
+        // Onion compiled from Tuna Pandesal, Tokwa't Baboy, and Ginisang Munggo into ONE entry
+        let onions = aggregated.filter { $0.name == "Onion (Sibuyas)" }
+        XCTAssertEqual(onions.count, 1)
+        XCTAssertEqual(onions.first?.usedInRecipes, ["Tuna Pandesal", "Tokwa't Baboy", "Ginisang Munggo"])
+        XCTAssertEqual(onions.first?.usageNote, "For Tuna Pandesal, Tokwa't Baboy, Ginisang Munggo")
+
+        // Sitaw compiled from Sinigang na Baboy and Pinakbet into ONE entry
+        let sitaw = aggregated.filter { $0.name == "String Beans (Sitaw)" }
+        XCTAssertEqual(sitaw.count, 1)
+        XCTAssertEqual(sitaw.first?.usedInRecipes, ["Sinigang na Baboy", "Pinakbet"])
+        XCTAssertEqual(sitaw.first?.usageNote, "For Sinigang na Baboy, Pinakbet")
+
+        // Eggplant compiled from Pinakbet (Talong) and Tortang Talong (Eggplant (Talong))
+        let eggplant = aggregated.filter { $0.name == "Eggplant (Talong)" }
+        XCTAssertEqual(eggplant.count, 1)
+        XCTAssertEqual(eggplant.first?.usedInRecipes, ["Pinakbet", "Tortang Talong"])
+
+        // Pork Shoulder compiled from Tokwa't Baboy (Lean Pork Shoulder) and Sinigang na Baboy (Pork Shoulder (Kasim))
+        let pork = aggregated.filter { $0.name == "Pork Shoulder (Kasim)" }
+        XCTAssertEqual(pork.count, 1)
+        XCTAssertEqual(pork.first?.usedInRecipes, ["Tokwa't Baboy", "Sinigang na Baboy"])
+
+        // Eggs compiled from Tortang Talong (Chicken Eggs) and Arroz Caldo (Chicken Eggs (boiled))
+        let eggs = aggregated.filter { $0.name == "Chicken Eggs" }
+        XCTAssertEqual(eggs.count, 1)
+        XCTAssertEqual(eggs.first?.usedInRecipes, ["Tortang Talong", "Arroz Caldo"])
+
+        // Calamansi compiled from Tuna Pandesal and Arroz Caldo
+        let calamansi = aggregated.filter { $0.name == "Calamansi" }
+        XCTAssertEqual(calamansi.count, 1)
+        XCTAssertEqual(calamansi.first?.usedInRecipes, ["Tuna Pandesal", "Arroz Caldo"])
+
+        // Chicken Thigh & Breast split cleanly and Breast merged with Arroz Caldo
+        let chickenBreast = aggregated.filter { $0.name == "Chicken Breast" }
+        XCTAssertEqual(chickenBreast.count, 1)
+        XCTAssertEqual(chickenBreast.first?.usedInRecipes, ["Arroz Caldo", "Tinolang Manok"])
+
+        // Glutinous & White Rice Mix split cleanly: Glutinous Rice separate, White Rice merged
+        XCTAssertTrue(aggregated.contains { $0.name == "Glutinous Rice (Malagkit)" })
+        let whiteRice = aggregated.filter { $0.name == "White Rice" }
+        XCTAssertEqual(whiteRice.count, 1)
+        XCTAssertEqual(whiteRice.first?.usageNote, "For Ginisang Munggo, Sinigang na Baboy, Pinakbet +3 more")
+
+        // Parenthetical alternative preserved without splitting
+        XCTAssertTrue(aggregated.contains { $0.name == "Green Papaya (or Sayote)" })
+
+        // Garlic deducted cleanly from pantry without wiping out Tomatoes or Onion
+        XCTAssertFalse(aggregated.contains { $0.name == "Garlic (Bawang)" })
+        XCTAssertTrue(aggregated.contains { $0.name == "Tomatoes (Kamatis)" })
+    }
 }

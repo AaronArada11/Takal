@@ -93,6 +93,11 @@ public final class AppContainer {
         let plans = (try? context.fetch(FetchDescriptor<MealPlanRecord>())) ?? []
         if plans.isEmpty {
             generateWeeklyPlan(seedOffset: 0)
+        } else {
+            let groceryItems = (try? context.fetch(FetchDescriptor<GroceryItemRecord>())) ?? []
+            if groceryItems.contains(where: { !$0.isCustom && $0.usageNote == nil }) {
+                rebuildGroceryList()
+            }
         }
 
         syncQueue.refreshPendingCount(in: context)
@@ -583,7 +588,8 @@ public final class AppContainer {
                 estimatedPricePHP: item.estimatedPricePHP,
                 actualPricePHP: prev?.1,
                 isChecked: prev?.0 ?? false,
-                isCustom: false
+                isCustom: false,
+                usageNote: item.usageNote
             )
             context.insert(record)
         }
