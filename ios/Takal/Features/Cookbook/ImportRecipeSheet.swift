@@ -6,14 +6,22 @@ public struct ImportRecipeSheet: View {
 
     @State private var rawInput: String
     @State private var draft: ParsedRecipeDraft?
+    @State private var isParsing: Bool = false
     @State private var selectedCollection: String = "TikTok Recipes"
     @State private var addToTodayPlan: Bool = false
     @State private var targetSlot: MealSlot = .dinner
+    @FocusState private var isInputFocused: Bool
 
     private let collections = ["TikTok Recipes", "High-Protein", "Budget Meals", "Filipino Classics"]
 
     public init(initialInput: String = "") {
         _rawInput = State(initialValue: initialInput)
+    }
+
+    private var canSave: Bool {
+        guard let draft, !isParsing else { return false }
+        let hasTitle = !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return hasTitle && !draft.ingredients.isEmpty
     }
 
     public var body: some View {
@@ -22,17 +30,42 @@ public struct ImportRecipeSheet: View {
                 Section("Paste URL, TikTok / IG Caption, or Transcript") {
                     TextEditor(text: $rawInput)
                         .frame(minHeight: 110)
+                        .focused($isInputFocused)
                         .accessibilityIdentifier("importRecipe.inputEditor")
 
-                    Button("Parse & Calculate Nutrition", systemImage: "wand.and.stars") {
-                        draft = RecipeImportParser.parse(input: rawInput)
+                    Button {
+                        triggerParse()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isParsing {
+                                ProgressView()
+                                    .controlSize(.small)
+                                Text("Fetching & Parsing…")
+                            } else {
+                                Label("Parse & Calculate Nutrition", systemImage: "wand.and.stars")
+                            }
+                        }
                     }
-                    .disabled(rawInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(isParsing || rawInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .foregroundStyle(TakalColors.accentPrimary)
                     .accessibilityIdentifier("importRecipe.parseButton")
                 }
 
                 if let currentDraft = draft {
+                    if let warning = currentDraft.warningMessage {
+                        Section {
+                            Label {
+                                Text(warning)
+                                    .font(.subheadline)
+                                    .foregroundStyle(TakalColors.inkPrimary)
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(TakalColors.statusWarning)
+                            }
+                            .accessibilityIdentifier("importRecipe.warningBanner")
+                        }
+                    }
+
                     Section("Extracted Details (Review & Edit)") {
                         HStack {
                             TextField("Recipe Title", text: Binding(
@@ -41,6 +74,10 @@ public struct ImportRecipeSheet: View {
                             ))
                             confidenceBadge(currentDraft.titleConfidence)
                         }
+
+                        Text(currentDraft.sourceAttribution)
+                            .font(.caption)
+                            .foregroundStyle(TakalColors.inkSecondary)
 
                         HStack {
                             Stepper("Servings: \(currentDraft.servings)", value: Binding(
@@ -59,48 +96,58 @@ public struct ImportRecipeSheet: View {
                     }
 
                     Section("Matched Ingredients") {
-                        ForEach(currentDraft.ingredients.indices, id: \.self) { idx in
-                            let item = currentDraft.ingredients[idx]
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name)
-                                        .font(.subheadline.weight(.medium))
-                                    Text("\(Int(item.grams)) g")
-                                        .font(.caption)
-                                        .monospacedDigit()
-                                        .foregroundStyle(TakalColors.inkSecondary)
+                        if currentDraft.ingredients.isEmpty {
+                            Text("No ingredients matched yet. Paste the recipe caption or ingredient list above and tap Parse again.")
+                                .font(.subheadline)
+                                .foregroundStyle(TakalColors.inkSecondary)
+                        } else {
+                            ForEach(currentDraft.ingredients) { item in
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.name)
+                                            .font(.subheadline.weight(.medium))
+                                        Text("\(item.measureLabel) · \(Int(item.grams.rounded())) g")
+                                            .font(.caption)
+                                            .monospacedDigit()
+                                            .foregroundStyle(TakalColors.inkSecondary)
+                                    }
+                                    Spacer()
+                                    confidenceBadge(item.confidence)
                                 }
-                                Spacer()
-                                confidenceBadge(item.confidence)
+                            }
+                            .onDelete { offsets in
+                                draft?.ingredients.remove(atOffsets: offsets)
                             }
                         }
                     }
 
-                    Section("Deterministic Nutrition (Per Serving)") {
-                        let summary = currentDraft.perServingNutrition
-                        HStack {
-                            Text("Calories")
-                            Spacer()
-                            Text("\(Int(summary.calories.rounded())) kcal")
-                                .fontWeight(.semibold)
-                                .monospacedDigit()
+                    if !currentDraft.ingredients.isEmpty {
+                        Section("Deterministic Nutrition (Per Serving)") {
+                            let summary = currentDraft.perServingNutrition
+                            HStack {
+                                Text("Calories")
+                                Spacer()
+                                Text("\(Int(summary.calories.rounded())) kcal")
+                                    .fontWeight(.semibold)
+                                    .monospacedDigit()
+                            }
+                            HStack {
+                                Text("Protein / Carbs / Fat")
+                                Spacer()
+                                Text("\(Int(summary.proteinG.rounded()))g · \(Int(summary.carbsG.rounded()))g · \(Int(summary.fatG.rounded()))g")
+                                    .monospacedDigit()
+                                    .foregroundStyle(TakalColors.inkSecondary)
+                            }
                         }
-                        HStack {
-                            Text("Protein / Carbs / Fat")
-                            Spacer()
-                            Text("\(Int(summary.proteinG.rounded()))g · \(Int(summary.carbsG.rounded()))g · \(Int(summary.fatG.rounded()))g")
-                                .monospacedDigit()
-                                .foregroundStyle(TakalColors.inkSecondary)
-                        }
-                    }
 
-                    Section("Weekly Plan") {
-                        Toggle("Also add to Today's Meal Plan", isOn: $addToTodayPlan)
-                            .tint(TakalColors.accentPrimary)
-                        if addToTodayPlan {
-                            Picker("Meal Slot", selection: $targetSlot) {
-                                ForEach(MealSlot.allCases) { slot in
-                                    Text(slot.displayName).tag(slot)
+                        Section("Weekly Plan") {
+                            Toggle("Also add to Today's Meal Plan", isOn: $addToTodayPlan)
+                                .tint(TakalColors.accentPrimary)
+                            if addToTodayPlan {
+                                Picker("Meal Slot", selection: $targetSlot) {
+                                    ForEach(MealSlot.allCases) { slot in
+                                        Text(slot.displayName).tag(slot)
+                                    }
                                 }
                             }
                         }
@@ -124,16 +171,35 @@ public struct ImportRecipeSheet: View {
                             dismiss()
                         }
                     }
-                    .disabled(draft == nil)
+                    .disabled(!canSave)
                     .accessibilityIdentifier("importRecipe.saveButton")
                 }
             }
-            .onAppear {
-                if !rawInput.isEmpty && draft == nil {
-                    draft = RecipeImportParser.parse(input: rawInput)
+            .task {
+                if !rawInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && draft == nil {
+                    await parseCurrentInput()
                 }
             }
         }
+    }
+
+    private func triggerParse() {
+        isInputFocused = false
+        Task {
+            await parseCurrentInput()
+        }
+    }
+
+    private func parseCurrentInput() async {
+        let inputSnapshot = rawInput
+        guard !inputSnapshot.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        isParsing = true
+        let parsed = await RecipeImportParser.parseAsync(
+            input: inputSnapshot,
+            llmClient: container.geminiClient
+        )
+        draft = parsed
+        isParsing = false
     }
 
     private func confidenceBadge(_ score: Double) -> some View {

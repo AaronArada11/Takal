@@ -46,22 +46,43 @@ public struct MealPlannerView: View {
 
     public var body: some View {
         NavigationStack {
-            ZStack {
-                TakalColors.canvas.ignoresSafeArea()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: TakalSpacing.large) {
-                        weeklySummaryCard
-                        daySelectorBar
-                        dayActionsRow
-                        mealsList
+            ScrollView {
+                VStack(alignment: .leading, spacing: TakalSpacing.large) {
+                    weeklySummaryCard
+                    if let notice = container.lastRebalanceNotice {
+                        HStack(spacing: 10) {
+                            Image(systemName: "sparkles")
+                                .foregroundStyle(TakalColors.accentPrimary)
+                            Text(notice)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(TakalColors.inkPrimary)
+                            Spacer(minLength: 4)
+                            Button {
+                                container.lastRebalanceNotice = nil
+                            } label: {
+                                Image(systemName: "xmark")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(TakalColors.inkSecondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Dismiss adjustment notice")
+                        }
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(TakalColors.accentPrimary.opacity(0.1))
+                        )
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, TakalSpacing.standard)
-                    .padding(.top, TakalSpacing.small)
-                    .padding(.bottom, TakalSpacing.xLarge)
+                    daySelectorBar
+                    dayActionsRow
+                    mealsList
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, TakalSpacing.standard)
+                .padding(.top, TakalSpacing.small)
+                .padding(.bottom, TakalSpacing.xLarge)
             }
+            .background(TakalColors.canvas.ignoresSafeArea())
             .navigationTitle("Planner")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -73,9 +94,19 @@ public struct MealPlannerView: View {
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Generate Week", systemImage: "arrow.triangle.2.circlepath") {
-                        container.generateWeeklyPlan()
+                    Button {
+                        Task {
+                            await container.generateWeeklyPlanWithAI()
+                        }
+                    } label: {
+                        if container.isGeneratingPlan {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Label("Generate Week", systemImage: "arrow.triangle.2.circlepath")
+                        }
                     }
+                    .disabled(container.isGeneratingPlan)
                     .tint(TakalColors.accentPrimary)
                     .accessibilityIdentifier("planner.generateWeekButton")
                 }
@@ -292,6 +323,20 @@ public struct MealPlannerView: View {
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(TakalColors.inkPrimary)
+
+                Menu {
+                    Button("Show Less Often", systemImage: "clock.arrow.circlepath") {
+                        container.applyQuickPreference(.lessOften, for: meal, recipe: recipe)
+                    }
+                    Button("Don't Eat This (Swap Out)", systemImage: "hand.thumbsdown", role: .destructive) {
+                        container.applyQuickPreference(.never, for: meal, recipe: recipe)
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(TakalColors.inkSecondary)
+                }
+                .accessibilityLabel("Food preference options for \(recipe.title)")
 
                 Spacer()
 

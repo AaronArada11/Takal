@@ -90,15 +90,45 @@ public enum GroceryAggregatorService {
             }
         }
 
-        let pantryLookup = Dictionary(
-            pantryStock.map { (normalizeKey($0.ingredientName), max(0, $0.availableGrams)) },
-            uniquingKeysWith: +
-        )
+        // Build mutable pantry pool so shared staples (e.g. "White Rice") deduct accurately across
+        // multiple recipe variants (e.g. "White Rice (uncooked)" & "White Rice (for Sinangag)")
+        var pantryPool: [(key: String, aliases: [String], remainingGrams: Double)] = []
+        var consolidatedPantry: [String: Double] = [:]
+        for stock in pantryStock where stock.availableGrams > 0 {
+            let key = normalizeKey(stock.ingredientName)
+            consolidatedPantry[key, default: 0] += stock.availableGrams
+        }
+        for (key, grams) in consolidatedPantry.sorted(by: { $0.key < $1.key }) {
+            pantryPool.append((key: key, aliases: extractAliases(from: key), remainingGrams: grams))
+        }
 
         var items: [AggregatedGroceryItem] = []
-        for (key, acc) in map {
-            let pantryGrams = pantryLookup[key] ?? 0
-            let deducted = min(acc.totalGrams, pantryGrams)
+        for (key, acc) in map.sorted(by: { $0.key < $1.key }) {
+            let itemAliases = extractAliases(from: key)
+            var deducted = 0.0
+
+            // 1. Exact key match first
+            if let exactIdx = pantryPool.firstIndex(where: { $0.key == key && $0.remainingGrams > 0 }) {
+                let used = min(acc.totalGrams, pantryPool[exactIdx].remainingGrams)
+                deducted += used
+                pantryPool[exactIdx].remainingGrams -= used
+            }
+
+            // 2. Smart alias / Filipino-English / parenthetical match if still needed
+            if acc.totalGrams - deducted > 0.5 {
+                for idx in pantryPool.indices where pantryPool[idx].remainingGrams > 0 && pantryPool[idx].key != key {
+                    if aliasesMatch(itemAliases: itemAliases, pantryAliases: pantryPool[idx].aliases) {
+                        let remainingNeed = acc.totalGrams - deducted
+                        let used = min(remainingNeed, pantryPool[idx].remainingGrams)
+                        deducted += used
+                        pantryPool[idx].remainingGrams -= used
+                        if acc.totalGrams - deducted <= 0.5 {
+                            break
+                        }
+                    }
+                }
+            }
+
             let netGrams = max(0, acc.totalGrams - deducted)
             guard netGrams > 0.5 else { continue }
 
@@ -178,5 +208,62 @@ public enum GroceryAggregatorService {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
             .replacingOccurrences(of: "  ", with: " ")
+    }
+
+    /// Extracts base name + parenthetical aliases (e.g. "Soy Sauce (Toyo)" -> ["soy sauce", "toyo"]).
+    internal static func extractAliases(from normalized: String) -> [String] {
+        var aliases: [String] = []
+        let trimmed = normalizeKey(normalized)
+        if !trimmed.isEmpty {
+            aliases.append(trimmed)
+        }
+
+        // Extract text inside parentheses as separate alias
+        if let regex = try? NSRegularExpression(pattern: #"\(([^)]+)\)"#) {
+            let range = NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)
+            let matches = regex.matches(in: trimmed, range: range)
+            for match in matches where match.numberOfRanges > 1 {
+                if let innerRange = Range(match.range(at: 1), in: trimmed) {
+                    let inner = normalizeKey(String(trimmed[innerRange]))
+                    // Skip preparation-only qualifiers like "uncooked", "skinless", "sliced"
+                    let qualifiers: Set<String> = ["uncooked", "cooked", "skinless", "sliced", "for sinangag", "thinly sliced", "sliced into rings"]
+                    if !inner.isEmpty && !qualifiers.contains(inner) && !aliases.contains(inner) {
+                        aliases.append(inner)
+                    }
+                }
+            }
+            let stripped = normalizeKey(regex.stringByReplacingMatches(in: trimmed, range: range, withTemplate: ""))
+            if !stripped.isEmpty && !aliases.contains(stripped) {
+                aliases.append(stripped)
+            }
+        }
+        return aliases
+    }
+
+    private static func aliasesMatch(itemAliases: [String], pantryAliases: [String]) -> Bool {
+        for itemAlias in itemAliases {
+            for pantryAlias in pantryAliases {
+                if itemAlias == pantryAlias {
+                    return true
+                }
+                // Match clean whole-word containment (e.g. pantry "eggs" matches "chicken eggs",
+                // pantry "rice" matches "white rice", pantry "garlic" matches "garlic")
+                guard pantryAlias.count >= 3 else { continue }
+                let escaped = NSRegularExpression.escapedPattern(for: pantryAlias)
+                let pattern = #"\b"# + escaped + #"\b"#
+                if itemAlias.range(of: pattern, options: .regularExpression) != nil {
+                    return true
+                }
+                // Reverse containment for singular/shorter grocery item names (e.g. pantry "white rice (uncooked)" vs grocery "white rice")
+                if itemAlias.count >= 4 {
+                    let itemEscaped = NSRegularExpression.escapedPattern(for: itemAlias)
+                    let reversePattern = #"\b"# + itemEscaped + #"\b"#
+                    if pantryAlias.range(of: reversePattern, options: .regularExpression) != nil {
+                        return true
+                    }
+                }
+            }
+        }
+        return false
     }
 }

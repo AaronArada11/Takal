@@ -10,6 +10,7 @@ public struct TodayDashboardView: View {
 
     @State private var showQuickLog = false
     @State private var selectedRecipe: RecipeRecord?
+    @State private var isScrolled = false
 
     public init() {}
 
@@ -97,25 +98,56 @@ public struct TodayDashboardView: View {
 
     public var body: some View {
         NavigationStack {
-            ZStack {
-                TakalColors.canvas.ignoresSafeArea()
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: TakalSpacing.large) {
-                        headerSection
-                        nutritionSummaryCard
-                        plannedVsConsumedBanner
-                        todaysMealsSection
-                        insightCard
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, TakalSpacing.standard)
-                    .padding(.top, TakalSpacing.small)
-                    .padding(.bottom, TakalSpacing.xLarge)
+            ScrollView {
+                VStack(alignment: .leading, spacing: TakalSpacing.large) {
+                    headerSection
+                    nutritionSummaryCard
+                    plannedVsConsumedBanner
+                    todaysMealsSection
+                    insightCard
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, TakalSpacing.standard)
+                .padding(.top, TakalSpacing.small)
+                .padding(.bottom, TakalSpacing.xLarge)
+            }
+            .background(TakalColors.canvas.ignoresSafeArea())
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 16
+            } action: { _, scrolled in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isScrolled = scrolled
                 }
             }
             .navigationTitle("Today")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text("Today")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(TakalColors.inkPrimary)
+                            .fixedSize()
+                            .opacity(isScrolled ? 0 : 1)
+                            .accessibilityHidden(true)
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Text("Today")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(TakalColors.inkPrimary)
+                            .fixedSize()
+                            .opacity(isScrolled ? 0 : 1)
+                            .accessibilityHidden(true)
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text("Today")
+                        .font(.headline)
+                        .foregroundStyle(TakalColors.inkPrimary)
+                        .opacity(isScrolled ? 1 : 0)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Quick Log", systemImage: "plus") {
                         showQuickLog = true

@@ -18,6 +18,10 @@ public final class UserProfileRecord {
     public var weeklyBudgetPHP: Double
     public var plannedDayIndices: [Int] = [0, 1, 2, 3, 4, 5, 6]
     public var excludedAllergens: [String]
+    public var dislikedFoods: [String] = []
+    public var lessOftenFoods: [String] = []
+    public var dislikedRecipeIDs: [String] = []
+    public var lessOftenRecipeIDs: [String] = []
     public var onboardingCompleted: Bool
     public var updatedAt: Date
 
@@ -37,6 +41,10 @@ public final class UserProfileRecord {
         weeklyBudgetPHP: Double = 2200,
         plannedDayIndices: [Int] = [0, 1, 2, 3, 4, 5, 6],
         excludedAllergens: [String] = [],
+        dislikedFoods: [String] = [],
+        lessOftenFoods: [String] = [],
+        dislikedRecipeIDs: [String] = [],
+        lessOftenRecipeIDs: [String] = [],
         onboardingCompleted: Bool = false,
         updatedAt: Date = .now
     ) {
@@ -55,6 +63,10 @@ public final class UserProfileRecord {
         self.weeklyBudgetPHP = weeklyBudgetPHP
         self.plannedDayIndices = plannedDayIndices.isEmpty ? [0, 1, 2, 3, 4, 5, 6] : Array(Set(plannedDayIndices)).sorted()
         self.excludedAllergens = excludedAllergens
+        self.dislikedFoods = dislikedFoods
+        self.lessOftenFoods = lessOftenFoods
+        self.dislikedRecipeIDs = dislikedRecipeIDs
+        self.lessOftenRecipeIDs = lessOftenRecipeIDs
         self.onboardingCompleted = onboardingCompleted
         self.updatedAt = updatedAt
     }
@@ -86,5 +98,17 @@ public final class UserProfileRecord {
         if sorted == [5, 6] { return "Weekends" }
         let labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         return sorted.map { labels[$0] }.joined(separator: ", ")
+    }
+
+    public var foodPreferencesSummary: String {
+        let excludedCount = dislikedFoods.count + dislikedRecipeIDs.count
+        let lessCount = lessOftenFoods.count + lessOftenRecipeIDs.count
+        if excludedCount == 0 && lessCount == 0 {
+            return "All foods"
+        }
+        var parts: [String] = []
+        if excludedCount > 0 { parts.append("\(excludedCount) excluded") }
+        if lessCount > 0 { parts.append("\(lessCount) less often") }
+        return parts.joined(separator: " · ")
     }
 }

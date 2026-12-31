@@ -57,6 +57,32 @@ public struct ProfileView: View {
                         }
                     }
                     .accessibilityIdentifier("you.mealPlanSettingsLink")
+
+                    NavigationLink {
+                        FoodPreferencesView()
+                    } label: {
+                        HStack {
+                            Label("Foods to Avoid / Less Often", systemImage: "hand.thumbsdown")
+                            Spacer()
+                            Text(profile.foodPreferencesSummary)
+                                .font(.subheadline)
+                                .foregroundStyle(TakalColors.inkSecondary)
+                        }
+                    }
+                    .accessibilityIdentifier("you.foodPreferencesLink")
+
+                    NavigationLink {
+                        AISettingsView()
+                    } label: {
+                        HStack {
+                            Label("Gemini AI (On-Device)", systemImage: "sparkles")
+                            Spacer()
+                            Text(container.geminiClient.isConfigured ? "Active" : "Off")
+                                .font(.subheadline)
+                                .foregroundStyle(container.geminiClient.isConfigured ? TakalColors.accentPrimary : TakalColors.inkSecondary)
+                        }
+                    }
+                    .accessibilityIdentifier("you.aiSettingsLink")
                 }
 
                 Section("Kitchen & Progress") {

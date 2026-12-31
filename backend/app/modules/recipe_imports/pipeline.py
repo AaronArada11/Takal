@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 
 import httpx
 from sqlalchemy import select
@@ -75,7 +76,7 @@ def detect_platform(url: str | None) -> str:
     if not url:
         return "manual_caption"
     host = (urlparse(url).hostname or "").lower()
-    if "tiktok.com" in host or "vm.tiktok" in host:
+    if "tiktok.com" in host or "vm.tiktok" in host or "vt.tiktok" in host:
         return "tiktok"
     if "instagram.com" in host or "instagr.am" in host:
         return "instagram"
@@ -86,14 +87,76 @@ def detect_platform(url: str | None) -> str:
     return "website"
 
 
-def fetch_url_safely(url: str, *, max_bytes: int | None = None, timeout: float | None = None) -> str:
+def resolve_redirect_url_safely(url: str, *, timeout: float | None = None) -> str:
+    """Resolve HTTP redirects while validating every hop against SSRF rules."""
+    settings = get_settings()
+    req_timeout = timeout or settings.import_timeout_seconds
+    current_url = validate_external_url(url, resolve_dns=True)
+    headers = {"User-Agent": "TakalRecipeImporter/1.0 (+https://takal.ph)"}
+
+    with httpx.Client(timeout=req_timeout, follow_redirects=False) as client:
+        for _ in range(4):
+            with client.stream("GET", current_url, headers=headers) as resp:
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    location = resp.headers.get("location")
+                    if not location:
+                        break
+                    current_url = validate_external_url(urljoin(current_url, location), resolve_dns=True)
+                    continue
+                return current_url
+    return current_url
+
+
+def fetch_oembed_caption(url: str, platform: str, *, timeout: float | None = None) -> str | None:
+    """Best-effort public oEmbed lookup for TikTok and YouTube links."""
+    if platform not in ("tiktok", "youtube"):
+        return None
+    settings = get_settings()
+    req_timeout = timeout or settings.import_timeout_seconds
+
+    target_url = url
+    host = (urlparse(url).hostname or "").lower()
+    if platform == "tiktok" and (host.startswith("vt.") or host.startswith("vm.") or "/t/" in urlparse(url).path):
+        try:
+            target_url = resolve_redirect_url_safely(url, timeout=req_timeout)
+        except Exception:
+            target_url = url
+
+    if platform == "tiktok":
+        oembed_url = f"https://www.tiktok.com/oembed?{urlencode({'url': target_url})}"
+    else:
+        oembed_url = f"https://www.youtube.com/oembed?{urlencode({'url': target_url, 'format': 'json'})}"
+
+    headers = {"User-Agent": "TakalRecipeImporter/1.0 (+https://takal.ph)", "Accept": "application/json"}
+    try:
+        with httpx.Client(timeout=req_timeout, follow_redirects=False) as client:
+            resp = client.get(oembed_url, headers=headers)
+            if resp.status_code != 200 or len(resp.content) > settings.import_max_response_bytes:
+                return None
+            payload = resp.json()
+            title = str(payload.get("title") or "").strip()
+            return title or None
+    except Exception:
+        return None
+
+
+def fetch_url_safely(
+    url: str,
+    *,
+    max_bytes: int | None = None,
+    timeout: float | None = None,
+    user_agent: str | None = None,
+) -> str:
     """SSRF-safe HTTP fetcher blocking private IPs, redirects to internal hosts, and oversized bodies."""
     settings = get_settings()
     byte_limit = max_bytes or settings.import_max_response_bytes
     req_timeout = timeout or settings.import_timeout_seconds
 
     current_url = validate_external_url(url, resolve_dns=True)
-    headers = {"User-Agent": "TakalRecipeImporter/1.0 (+https://takal.ph)"}
+    headers = {
+        "User-Agent": user_agent or "TakalRecipeImporter/1.0 (+https://takal.ph)",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
 
     with httpx.Client(timeout=req_timeout, follow_redirects=False) as client:
         for _ in range(4):
@@ -219,6 +282,67 @@ def extract_json_ld_recipe(html: str) -> dict[str, Any] | None:
     return None
 
 
+def extract_tiktok_universal_caption(html: str) -> str | None:
+    """Extract TikTok video caption from __UNIVERSAL_DATA_FOR_REHYDRATION__ script JSON."""
+    m = re.search(
+        r'<script[^>]+id\s*=\s*["\']__UNIVERSAL_DATA_FOR_REHYDRATION__["\'][^>]*>(.*?)</script>',
+        html,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not m:
+        return None
+    try:
+        root = json.loads(m.group(1).strip())
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(root, dict):
+        return None
+    scope = root.get("__DEFAULT_SCOPE__")
+    if not isinstance(scope, dict):
+        return None
+    detail = scope.get("webapp.reflow.video.detail") or scope.get("webapp.video-detail")
+    if not isinstance(detail, dict):
+        return None
+    item_struct = (detail.get("itemInfo") or {}).get("itemStruct") if isinstance(detail.get("itemInfo"), dict) else None
+    desc = str(item_struct.get("desc") or "").strip() if isinstance(item_struct, dict) else ""
+    if not desc and isinstance(detail.get("shareMeta"), dict):
+        desc = str(detail["shareMeta"].get("desc") or "").strip()
+    return desc or None
+
+
+def extract_open_graph_text(html: str) -> str | None:
+    """Extract OpenGraph / standard meta title and description as fallback caption text."""
+
+    def _first_meta(names: list[str]) -> str | None:
+        for name in names:
+            escaped = re.escape(name)
+            patterns = (
+                rf'<meta[^>]+(?:property|name)\s*=\s*["\']{escaped}["\'][^>]+content\s*=\s*["\']([^"\']+)["\']',
+                rf'<meta[^>]+content\s*=\s*["\']([^"\']+)["\'][^>]+(?:property|name)\s*=\s*["\']{escaped}["\']',
+            )
+            for pat in patterns:
+                m = re.search(pat, html, re.IGNORECASE)
+                if m:
+                    val = html_lib.unescape(m.group(1)).strip()
+                    if val:
+                        return val
+        return None
+
+    title = _first_meta(["og:title", "twitter:title"])
+    if not title:
+        t_m = re.search(r"<title[^>]*>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
+        if t_m:
+            title = html_lib.unescape(t_m.group(1)).strip()
+
+    description = _first_meta(["og:description", "twitter:description", "description"])
+    parts = [p for p in (title, description) if p]
+    if not parts:
+        return None
+    if len(parts) == 2 and parts[0] == parts[1]:
+        return parts[0]
+    return "\n".join(parts)
+
+
 def parse_caption_deterministically(raw_text: str) -> dict[str, Any]:
     """Fallback deterministic parser for TikTok/Instagram/YouTube captions and transcripts."""
     sanitized = sanitize_untrusted_text(raw_text)
@@ -329,12 +453,27 @@ def run_import_pipeline(
 
     # 1. Prioritize Schema.org JSON-LD when URL or HTML is available
     html_content = html_override
+    oembed_caption: str | None = None
     if html_content is None and source_url:
         # Always validate URL for SSRF even if social platform falls back to caption
-        validate_external_url(source_url, resolve_dns=(platform == "website"))
+        validate_external_url(source_url, resolve_dns=(platform in ("website", "tiktok", "youtube")))
         if platform == "website":
             html_content = fetch_url_safely(source_url)
+        elif platform == "tiktok" and not raw_caption_text:
+            try:
+                mobile_ua = (
+                    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
+                    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+                )
+                html_content = fetch_url_safely(source_url, user_agent=mobile_ua)
+            except Exception:
+                html_content = None
+            if not html_content or not extract_tiktok_universal_caption(html_content):
+                oembed_caption = fetch_oembed_caption(source_url, platform)
+        elif platform == "youtube" and not raw_caption_text:
+            oembed_caption = fetch_oembed_caption(source_url, platform)
 
+    og_fallback_text: str | None = None
     if html_content:
         json_ld = extract_json_ld_recipe(html_content)
         if json_ld and (json_ld.get("title") or json_ld.get("ingredients")):
@@ -347,12 +486,20 @@ def run_import_pipeline(
                 "ingredients": "structured_metadata" if json_ld.get("ingredients") else "missing",
                 "steps": "structured_metadata" if json_ld.get("steps") else "missing",
             }
+        else:
+            og_fallback_text = (
+                extract_tiktok_universal_caption(html_content)
+                or extract_open_graph_text(html_content)
+            )
 
     # 2. Fall back to caption/transcript extraction (LLM if configured, else deterministic parser)
-    if draft is None and raw_caption_text:
+    effective_caption = "\n".join(
+        p for p in (oembed_caption, og_fallback_text, raw_caption_text) if p and p.strip()
+    ) or None
+    if draft is None and effective_caption:
         llm = get_llm_client()
         llm_data = llm.extract_recipe_from_text(
-            untrusted_text=raw_caption_text,
+            untrusted_text=effective_caption,
             source_platform=platform,
         )
         if llm_data and (llm_data.get("title") or llm_data.get("ingredients")):
@@ -366,7 +513,7 @@ def run_import_pipeline(
                 "steps": "ai_inferred" if llm_data.get("steps") else "missing",
             }
         else:
-            draft = parse_caption_deterministically(raw_caption_text)
+            draft = parse_caption_deterministically(effective_caption)
             confidence = {
                 "title": "directly_extracted" if draft.get("title") else "missing",
                 "servings": "directly_extracted" if draft.get("servings") else "ai_inferred",

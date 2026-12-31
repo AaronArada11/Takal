@@ -27,13 +27,30 @@ public struct PantryView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(TakalColors.inkPrimary)
+                                .foregroundStyle(item.isInStock ? TakalColors.inkPrimary : TakalColors.inkSecondary)
                             Text("Approx. \(item.quantityLabel) (\(Int(item.availableGrams)) g)")
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(TakalColors.inkSecondary)
                         }
                         Spacer()
+                        Stepper(
+                            "Quantity",
+                            value: Binding(
+                                get: { item.availableGrams },
+                                set: { newVal in
+                                    item.availableGrams = newVal
+                                    item.quantityLabel = GroceryAggregatorService.formatGramsOrKg(newVal)
+                                    item.updatedAt = .now
+                                    try? modelContext.save()
+                                    container.rebuildGroceryList()
+                                }
+                            ),
+                            in: 50...5000,
+                            step: 100
+                        )
+                        .labelsHidden()
+                        .fixedSize()
                         Toggle("In Stock", isOn: Binding(
                             get: { item.isInStock },
                             set: { newValue in

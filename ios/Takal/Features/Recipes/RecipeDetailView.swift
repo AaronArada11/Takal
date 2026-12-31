@@ -25,10 +25,7 @@ public struct RecipeDetailView: View {
     }
 
     public var body: some View {
-        ZStack {
-            TakalColors.canvas.ignoresSafeArea()
-
-            ScrollView {
+        ScrollView {
                 VStack(alignment: .leading, spacing: TakalSpacing.standard) {
                     RecipeImageView(recipeID: recipe.id, title: recipe.title, cornerRadius: 18)
                         .frame(maxWidth: .infinity)
@@ -45,8 +42,8 @@ public struct RecipeDetailView: View {
                 .padding(.top, TakalSpacing.small)
                 .padding(.bottom, TakalSpacing.xLarge)
             }
-        }
-        .navigationTitle(recipe.title)
+            .background(TakalColors.canvas.ignoresSafeArea())
+            .navigationTitle(recipe.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

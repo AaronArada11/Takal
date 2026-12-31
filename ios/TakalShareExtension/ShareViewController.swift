@@ -64,11 +64,18 @@ public final class ShareViewController: UIViewController {
                         extractedURL = url.absoluteString
                         if extractedText.isEmpty {
                             extractedText = url.absoluteString
+                        } else if !extractedText.contains(url.absoluteString) {
+                            extractedText += "\n\(url.absoluteString)"
                         }
                     }
-                } else if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+                }
+                if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
                     if let text = await loadText(from: provider), !text.isEmpty {
-                        extractedText = text
+                        if extractedText.isEmpty {
+                            extractedText = text
+                        } else if !extractedText.contains(text) {
+                            extractedText = "\(text)\n\(extractedText)"
+                        }
                     }
                 }
             }
@@ -80,7 +87,11 @@ public final class ShareViewController: UIViewController {
             provider.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { item, _ in
                 if let url = item as? URL {
                     continuation.resume(returning: url)
-                } else if let str = item as? String, let url = URL(string: str) {
+                } else if let nsurl = item as? NSURL, let url = nsurl as URL? {
+                    continuation.resume(returning: url)
+                } else if let data = item as? Data, let str = String(data: data, encoding: .utf8), let url = URL(string: str.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    continuation.resume(returning: url)
+                } else if let str = item as? String, let url = URL(string: str.trimmingCharacters(in: .whitespacesAndNewlines)) {
                     continuation.resume(returning: url)
                 } else {
                     continuation.resume(returning: nil)
@@ -92,15 +103,22 @@ public final class ShareViewController: UIViewController {
     private func loadText(from provider: NSItemProvider) async -> String? {
         await withCheckedContinuation { continuation in
             provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { item, _ in
-                continuation.resume(returning: item as? String)
+                if let str = item as? String {
+                    continuation.resume(returning: str)
+                } else if let data = item as? Data, let str = String(data: data, encoding: .utf8) {
+                    continuation.resume(returning: str)
+                } else {
+                    continuation.resume(returning: nil)
+                }
             }
         }
     }
 
     private func saveAndOpenMainApp() {
+        let finalText = extractedText.isEmpty ? (extractedURL ?? "") : extractedText
         let payload = SharePayload(
             id: UUID().uuidString,
-            rawText: extractedText.isEmpty ? (extractedURL ?? "") : extractedText,
+            rawText: finalText,
             sourceURL: extractedURL,
             createdAt: .now
         )
@@ -110,21 +128,38 @@ public final class ShareViewController: UIViewController {
             defaults.set(data, forKey: Self.pendingPayloadKey)
         }
 
-        if let deepLink = URL(string: "takal://import") {
-            openContainingApp(url: deepLink)
+        var components = URLComponents()
+        components.scheme = "takal"
+        components.host = "import"
+        if !finalText.isEmpty {
+            let bounded = String(finalText.prefix(4000))
+            components.queryItems = [URLQueryItem(name: "text", value: bounded)]
         }
-        extensionContext?.completeRequest(returningItems: nil)
+
+        guard let deepLink = components.url else {
+            extensionContext?.completeRequest(returningItems: nil)
+            return
+        }
+
+        openContainingApp(url: deepLink) { [weak self] in
+            self?.extensionContext?.completeRequest(returningItems: nil)
+        }
     }
 
-    private func openContainingApp(url: URL) {
+    private func openContainingApp(url: URL, completion: @escaping @MainActor () -> Void) {
         var responder: UIResponder? = self
         while let current = responder {
             if let application = current as? UIApplication {
-                application.open(url, options: [:], completionHandler: nil)
-                break
+                application.open(url, options: [:]) { _ in
+                    Task { @MainActor in
+                        completion()
+                    }
+                }
+                return
             }
             responder = current.next
         }
+        completion()
     }
 }
 

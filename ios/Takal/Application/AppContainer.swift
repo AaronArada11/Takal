@@ -7,6 +7,7 @@ import SwiftData
 public final class AppContainer {
     public let modelContainer: ModelContainer
     public let apiClient: TakalAPIClientProtocol
+    public let geminiClient: GeminiLLMClientProtocol
     public let keychain: KeychainStoring
     public let syncQueue: SyncQueueManager
     public let isUITesting: Bool
@@ -14,6 +15,9 @@ public final class AppContainer {
     public var pendingSharePayload: SharedImportPayload?
     public var showImportSheet: Bool = false
     public var selectedTab: RootTab = .today
+    public var isGeneratingPlan: Bool = false
+    public var lastPlanUsedAI: Bool = false
+    public var lastRebalanceNotice: String?
 
     public init(isUITesting: Bool = ProcessInfo.processInfo.arguments.contains("-uitesting")) {
         self.isUITesting = isUITesting
@@ -21,6 +25,7 @@ public final class AppContainer {
         self.keychain = keychainStore
         let client = APIClient(keychain: keychainStore)
         self.apiClient = client
+        self.geminiClient = GeminiLLMClient(keychain: keychainStore)
         self.syncQueue = SyncQueueManager(apiClient: client)
 
         do {
@@ -119,7 +124,25 @@ public final class AppContainer {
         return created
     }
 
-    public func generateWeeklyPlan(seedOffset: Int? = nil) {
+    public func generateWeeklyPlanWithAI(seedOffset: Int? = nil) async {
+        guard !isGeneratingPlan else { return }
+        isGeneratingPlan = true
+        defer { isGeneratingPlan = false }
+
+        let profile = currentProfile()
+        let recipes = (try? mainContext.fetch(FetchDescriptor<RecipeRecord>())) ?? []
+        let catalog = recipes.map(\.toDTO)
+
+        var scores: [String: Double] = [:]
+        if geminiClient.isConfigured, !isUITesting {
+            scores = await geminiClient.rankRecipeCandidates(goal: profile.goal, candidates: catalog) ?? [:]
+        }
+
+        lastPlanUsedAI = !scores.isEmpty
+        generateWeeklyPlan(seedOffset: seedOffset, preferenceScores: scores)
+    }
+
+    public func generateWeeklyPlan(seedOffset: Int? = nil, preferenceScores: [String: Double] = [:]) {
         let context = mainContext
         let profile = currentProfile()
         let recipes = (try? context.fetch(FetchDescriptor<RecipeRecord>())) ?? []
@@ -151,9 +174,14 @@ public final class AppContainer {
             dailyProteinTargetG: profile.dailyProteinTargetG,
             weeklyBudgetPHP: profile.weeklyBudgetPHP,
             excludedAllergens: Set(profile.excludedAllergens),
+            dislikedFoods: Set(profile.dislikedFoods),
+            lessOftenFoods: Set(profile.lessOftenFoods),
+            dislikedRecipeIDs: Set(profile.dislikedRecipeIDs),
+            lessOftenRecipeIDs: Set(profile.lessOftenRecipeIDs),
             plannedDayIndices: profile.activePlannedDays,
             lockedMeals: lockedSlots,
-            seedOffset: nextOffset
+            seedOffset: nextOffset,
+            preferenceScores: preferenceScores
         )
 
         let result = MealPlanGeneratorService.generateWeek(catalog: catalog, request: request)
@@ -193,17 +221,32 @@ public final class AppContainer {
         let profile = currentProfile()
         let recipes = (try? context.fetch(FetchDescriptor<RecipeRecord>())) ?? []
         let excluded = Set(profile.excludedAllergens.map { $0.lowercased() })
+        let dislikedFoods = Set(profile.dislikedFoods)
+        let lessOftenFoods = Set(profile.lessOftenFoods)
+        let dislikedRecipes = Set(profile.dislikedRecipeIDs)
+        let lessOftenRecipes = Set(profile.lessOftenRecipeIDs)
+
         let safeRecipes = recipes.filter { recipe in
-            Set(recipe.allergens.map { $0.lowercased() }).isDisjoint(with: excluded)
+            let dto = recipe.toDTO
+            guard Set(recipe.allergens.map { $0.lowercased() }).isDisjoint(with: excluded) else { return false }
+            guard !dislikedRecipes.contains(recipe.id) else { return false }
+            guard !MealPlanGeneratorService.matchesFoodKeywords(dto, keywords: dislikedFoods) else { return false }
+            return true
         }
         let pool = safeRecipes.isEmpty ? recipes : safeRecipes
+        let regularPool = pool.filter { recipe in
+            !lessOftenRecipes.contains(recipe.id)
+                && !MealPlanGeneratorService.matchesFoodKeywords(recipe.toDTO, keywords: lessOftenFoods)
+        }
+        let preferredPool = regularPool.isEmpty ? pool : regularPool
 
         let meals = (try? context.fetch(FetchDescriptor<PlannedMealRecord>())) ?? []
         let dayMeals = meals.filter { $0.dayIndex == dayIndex && !$0.isLocked }
 
         for meal in dayMeals {
-            let candidates = pool.filter { $0.toDTO.mealSlots.contains(meal.slot) && $0.id != meal.recipeID }
-            if let replacement = candidates.randomElement() ?? pool.randomElement() {
+            let preferredCandidates = preferredPool.filter { $0.toDTO.mealSlots.contains(meal.slot) && $0.id != meal.recipeID }
+            let fallbackCandidates = pool.filter { $0.toDTO.mealSlots.contains(meal.slot) && $0.id != meal.recipeID }
+            if let replacement = preferredCandidates.randomElement() ?? fallbackCandidates.randomElement() ?? pool.randomElement() {
                 meal.recipeID = replacement.id
                 meal.isLeftover = false
                 meal.batchGroupID = nil
@@ -220,6 +263,7 @@ public final class AppContainer {
         meal.recipeID = recipe.id
         meal.isLeftover = false
         meal.batchGroupID = nil
+        rebalanceMealsAfter(dayIndex: meal.dayIndex, changedSlot: meal.slot)
         recalculatePlanSummary()
         try? mainContext.save()
         rebuildGroceryList()
@@ -228,9 +272,68 @@ public final class AppContainer {
 
     public func updateMealServings(_ meal: PlannedMealRecord, servings: Double) {
         meal.servings = min(max(servings, 0.5), 4.0)
+        rebalanceMealsAfter(dayIndex: meal.dayIndex, changedSlot: meal.slot)
         recalculatePlanSummary()
         try? mainContext.save()
         rebuildGroceryList()
+    }
+
+    public func rebalanceMealsAfter(dayIndex: Int, changedSlot: MealSlot) {
+        let context = mainContext
+        let profile = currentProfile()
+        let recipes = (try? context.fetch(FetchDescriptor<RecipeRecord>())) ?? []
+        let allMeals = (try? context.fetch(FetchDescriptor<PlannedMealRecord>())) ?? []
+        let dayRecords = allMeals
+            .filter { $0.dayIndex == dayIndex }
+            .sorted { $0.slot.sortOrder < $1.slot.sortOrder }
+
+        let dayDTOs = dayRecords.map {
+            GeneratedPlannedMeal(
+                dayIndex: $0.dayIndex,
+                slot: $0.slot,
+                recipeID: $0.recipeID,
+                servings: $0.servings,
+                isLocked: $0.isLocked,
+                isLeftover: $0.isLeftover,
+                batchGroupID: $0.batchGroupID
+            )
+        }
+
+        let rebalanced = MealPlanGeneratorService.rebalanceSubsequentMeals(
+            dayMeals: dayDTOs,
+            changedSlot: changedSlot,
+            catalog: recipes.map(\.toDTO),
+            dailyCalorieTarget: profile.dailyCalorieTarget,
+            dailyProteinTargetG: profile.dailyProteinTargetG,
+            excludedAllergens: Set(profile.excludedAllergens),
+            dislikedFoods: Set(profile.dislikedFoods),
+            lessOftenFoods: Set(profile.lessOftenFoods),
+            dislikedRecipeIDs: Set(profile.dislikedRecipeIDs),
+            lessOftenRecipeIDs: Set(profile.lessOftenRecipeIDs)
+        )
+
+        let bySlot = Dictionary(uniqueKeysWithValues: rebalanced.map { ($0.slot, $0) })
+        var adjustedSlotNames: [String] = []
+
+        for record in dayRecords where record.slot.sortOrder > changedSlot.sortOrder && !record.isLocked {
+            guard let updated = bySlot[record.slot] else { continue }
+            let recipeChanged = record.recipeID != updated.recipeID
+            let servingsChanged = abs(record.servings - updated.servings) > 0.01
+            if recipeChanged || servingsChanged {
+                record.recipeID = updated.recipeID
+                record.servings = updated.servings
+                record.isLeftover = updated.isLeftover
+                record.batchGroupID = updated.batchGroupID
+                adjustedSlotNames.append(record.slot.displayName)
+            }
+        }
+
+        if adjustedSlotNames.isEmpty {
+            lastRebalanceNotice = nil
+        } else {
+            let slotsText = adjustedSlotNames.joined(separator: " & ")
+            lastRebalanceNotice = "Auto-adjusted \(slotsText) to stay close to \(profile.dailyCalorieTarget) kcal · \(Int(profile.dailyProteinTargetG))g protein."
+        }
     }
 
     public func toggleLock(_ meal: PlannedMealRecord) {
@@ -280,6 +383,150 @@ public final class AppContainer {
         var days = profile.activePlannedDays
         days.insert(dayIndex)
         updatePlanningPreferences(plannedDays: days, weeklyBudgetPHP: profile.weeklyBudgetPHP)
+    }
+
+    // MARK: - Food & Recipe Preferences
+
+    public func foodPreference(for food: String) -> FoodPreferenceLevel {
+        let key = food.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let profile = currentProfile()
+        if profile.dislikedFoods.contains(where: { $0.lowercased() == key }) {
+            return .never
+        }
+        if profile.lessOftenFoods.contains(where: { $0.lowercased() == key }) {
+            return .lessOften
+        }
+        return .normal
+    }
+
+    public func setFoodPreference(_ food: String, level: FoodPreferenceLevel) {
+        let clean = food.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        let key = clean.lowercased()
+        let profile = currentProfile()
+
+        profile.dislikedFoods.removeAll { $0.lowercased() == key }
+        profile.lessOftenFoods.removeAll { $0.lowercased() == key }
+
+        switch level {
+        case .normal:
+            break
+        case .lessOften:
+            profile.lessOftenFoods.append(clean)
+        case .never:
+            profile.dislikedFoods.append(clean)
+        }
+        profile.updatedAt = .now
+        try? mainContext.save()
+    }
+
+    public func recipePreference(for recipeID: String) -> FoodPreferenceLevel {
+        let profile = currentProfile()
+        if profile.dislikedRecipeIDs.contains(recipeID) {
+            return .never
+        }
+        if profile.lessOftenRecipeIDs.contains(recipeID) {
+            return .lessOften
+        }
+        return .normal
+    }
+
+    public func setRecipePreference(_ recipeID: String, level: FoodPreferenceLevel) {
+        let profile = currentProfile()
+        profile.dislikedRecipeIDs.removeAll { $0 == recipeID }
+        profile.lessOftenRecipeIDs.removeAll { $0 == recipeID }
+
+        switch level {
+        case .normal:
+            break
+        case .lessOften:
+            profile.lessOftenRecipeIDs.append(recipeID)
+        case .never:
+            profile.dislikedRecipeIDs.append(recipeID)
+        }
+        profile.updatedAt = .now
+        try? mainContext.save()
+    }
+
+    /// Marks a meal's recipe as "Never" or "Show Less Often" and immediately replaces it in the plan
+    /// if marked "Never", then rebalances subsequent meals on that day.
+    public func applyQuickPreference(_ level: FoodPreferenceLevel, for meal: PlannedMealRecord, recipe: RecipeRecord) {
+        setRecipePreference(recipe.id, level: level)
+
+        if level == .never {
+            let profile = currentProfile()
+            let recipes = (try? mainContext.fetch(FetchDescriptor<RecipeRecord>())) ?? []
+            let excluded = Set(profile.excludedAllergens.map { $0.lowercased() })
+            let dislikedFoods = Set(profile.dislikedFoods)
+            let dislikedRecipes = Set(profile.dislikedRecipeIDs)
+
+            let candidates = recipes.filter { candidate in
+                guard candidate.id != recipe.id else { return false }
+                guard candidate.toDTO.mealSlots.contains(meal.slot) else { return false }
+                guard Set(candidate.allergens.map { $0.lowercased() }).isDisjoint(with: excluded) else { return false }
+                guard !dislikedRecipes.contains(candidate.id) else { return false }
+                guard !MealPlanGeneratorService.matchesFoodKeywords(candidate.toDTO, keywords: dislikedFoods) else { return false }
+                return true
+            }
+
+            if let replacement = candidates.first {
+                swapMeal(meal, with: replacement)
+                lastRebalanceNotice = "Excluded \(recipe.title) and swapped to \(replacement.title)."
+            } else {
+                lastRebalanceNotice = "Marked \(recipe.title) as Don't Show Again."
+            }
+        } else if level == .lessOften {
+            lastRebalanceNotice = "\(recipe.title) will show up less often in future plans."
+        }
+    }
+
+    // MARK: - Pantry Management
+
+    public func addOrUpdatePantryItem(
+        name: String,
+        category: GroceryCategory,
+        grams: Double
+    ) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+
+        let context = mainContext
+        let key = GroceryAggregatorService.normalizeKey(clean)
+        let existing = ((try? context.fetch(FetchDescriptor<PantryItemRecord>())) ?? [])
+            .first { GroceryAggregatorService.normalizeKey($0.name) == key }
+
+        let safeGrams = max(50, grams)
+        if let existing {
+            existing.availableGrams = max(existing.availableGrams, safeGrams)
+            existing.quantityLabel = GroceryAggregatorService.formatGramsOrKg(existing.availableGrams)
+            existing.isInStock = true
+            existing.updatedAt = .now
+        } else {
+            let item = PantryItemRecord(
+                name: clean,
+                category: category,
+                availableGrams: safeGrams,
+                quantityLabel: GroceryAggregatorService.formatGramsOrKg(safeGrams),
+                isInStock: true
+            )
+            context.insert(item)
+        }
+
+        try? context.save()
+        rebuildGroceryList()
+    }
+
+    public func markGroceryItemInPantry(_ item: GroceryItemRecord) {
+        let stockGrams = max(item.requiredGrams, item.netNeededGrams, 250).rounded()
+        addOrUpdatePantryItem(
+            name: item.name,
+            category: item.category,
+            grams: stockGrams
+        )
+        if item.isCustom {
+            mainContext.delete(item)
+            try? mainContext.save()
+        }
     }
 
     // MARK: - Grocery Aggregation
@@ -523,6 +770,7 @@ public final class AppContainer {
         } else {
             mainContext.insert(PlannedMealRecord(dayIndex: dayIndex, slot: slot, recipeID: recipe.id))
         }
+        rebalanceMealsAfter(dayIndex: dayIndex, changedSlot: slot)
         recalculatePlanSummary()
         try? mainContext.save()
         rebuildGroceryList()
@@ -567,6 +815,14 @@ public final class AppContainer {
         try? context.save()
         bootstrapIfNeeded()
     }
+}
+
+public enum FoodPreferenceLevel: String, CaseIterable, Identifiable, Sendable {
+    case normal = "Normal"
+    case lessOften = "Less Often"
+    case never = "Never"
+
+    public var id: String { rawValue }
 }
 
 public enum RootTab: Hashable, Sendable {

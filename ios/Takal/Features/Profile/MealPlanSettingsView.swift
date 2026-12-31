@@ -22,10 +22,7 @@ public struct MealPlanSettingsView: View {
     }
 
     public var body: some View {
-        ZStack {
-            TakalColors.canvas.ignoresSafeArea()
-
-            ScrollView {
+        ScrollView {
                 VStack(alignment: .leading, spacing: TakalSpacing.large) {
                 VStack(alignment: .leading, spacing: TakalSpacing.medium) {
                     Label("Days to Plan Meals", systemImage: "calendar")
@@ -132,8 +129,8 @@ public struct MealPlanSettingsView: View {
                 .padding(.top, TakalSpacing.small)
                 .padding(.bottom, TakalSpacing.xLarge)
             }
-        }
-        .navigationTitle("Meal Plan Settings")
+            .background(TakalColors.canvas.ignoresSafeArea())
+            .navigationTitle("Meal Plan Settings")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {

@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct RootView: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var profiles: [UserProfileRecord]
 
     public init() {}
@@ -46,7 +47,30 @@ public struct RootView: View {
         .onOpenURL { url in
             guard url.scheme == "takal" else { return }
             if url.host == "import" {
-                container.checkPendingShareImport()
+                let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+                let sharedText = components?.queryItems?.first(where: { $0.name == "text" || $0.name == "url" })?.value?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if let sharedText, !sharedText.isEmpty {
+                    container.pendingSharePayload = SharedImportPayload(
+                        rawText: sharedText,
+                        sourceURL: RecipeImportParser.extractFirstURL(from: sharedText)
+                    )
+                } else {
+                    container.checkPendingShareImport()
+                }
+                container.showImportSheet = true
+            }
+        }
+        .onAppear {
+            container.checkPendingShareImport()
+            if container.pendingSharePayload != nil {
+                container.showImportSheet = true
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            container.checkPendingShareImport()
+            if container.pendingSharePayload != nil {
                 container.showImportSheet = true
             }
         }

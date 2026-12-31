@@ -10,6 +10,8 @@ from app.db.models import Ingredient
 from app.modules.recipe_imports.pipeline import (
     detect_platform,
     extract_json_ld_recipe,
+    extract_open_graph_text,
+    extract_tiktok_universal_caption,
     parse_caption_deterministically,
     resolve_ingredient_entity,
     run_import_pipeline,
@@ -39,6 +41,7 @@ def test_ssrf_blocks_private_and_non_http_urls(blocked_url: str) -> None:
 
 def test_platform_detection() -> None:
     assert detect_platform("https://www.tiktok.com/@chef/video/12345") == "tiktok"
+    assert detect_platform("https://vt.tiktok.com/ZSyjhvgfmhj/") == "tiktok"
     assert detect_platform("https://www.instagram.com/reel/abc123/") == "instagram"
     assert detect_platform("https://www.facebook.com/watch/?v=999") == "facebook"
     assert detect_platform("https://youtu.be/dQw4w9WgXcQ") == "youtube"
@@ -125,3 +128,40 @@ def test_caption_parser_strips_prompt_injection() -> None:
     assert len(parsed["ingredients"]) == 3
     assert len(parsed["steps"]) == 2
     assert all("system prompt" not in s.lower() for s in parsed["steps"])
+
+
+def test_open_graph_fallback_when_no_json_ld(db_session: Session) -> None:
+    og_html = """
+    <html><head>
+    <meta property="og:title" content="Garlic Tofu Stir Fry" />
+    <meta property="og:description" content="Ingredients:&#10;300 g tokwa&#10;2 tbsp toyo&#10;3 cloves bawang" />
+    </head><body></body></html>
+    """
+    extracted = extract_open_graph_text(og_html)
+    assert extracted is not None
+    assert "Garlic Tofu Stir Fry" in extracted
+
+    result = run_import_pipeline(
+        db_session,
+        source_url="https://example.com/tofu-stir-fry",
+        html_override=og_html,
+    )
+    assert result.extracted_draft["title"] == "Garlic Tofu Stir Fry"
+    canonical_names = {i["canonical_name"] for i in result.extracted_draft["ingredients"]}
+    assert "Firm Tofu (Tokwa)" in canonical_names or any(
+        i["name"].lower() == "tokwa" for i in result.extracted_draft["ingredients"]
+    )
+
+
+def test_tiktok_universal_data_extraction() -> None:
+    html = """
+    <html><body>
+    <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">
+    {"__DEFAULT_SCOPE__": {"webapp.reflow.video.detail": {"itemInfo": {"itemStruct": {"desc": "Creamy Lemon Chicken\\nIngredients:\\n- 400 g chicken thigh\\n- 300 ml milk"}}}}}
+    </script>
+    </body></html>
+    """
+    caption = extract_tiktok_universal_caption(html)
+    assert caption is not None
+    assert "Creamy Lemon Chicken" in caption
+    assert "400 g chicken thigh" in caption
