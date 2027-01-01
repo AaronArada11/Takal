@@ -122,7 +122,23 @@ public struct MealPlannerView: View {
             .navigationDestination(isPresented: $showCookbook) {
                 CookbookView()
             }
+            .onAppear {
+                openPendingSwapIfNeeded()
+            }
+            .onChange(of: container.pendingSwapSlot) { _, _ in
+                openPendingSwapIfNeeded()
+            }
         }
+    }
+
+    private func openPendingSwapIfNeeded() {
+        guard let slot = container.pendingSwapSlot else { return }
+        let todayIndex = AppContainer.currentWeekdayIndex()
+        selectedDayIndex = todayIndex
+        if let meal = plannedMeals.first(where: { $0.dayIndex == todayIndex && $0.slot == slot }) {
+            mealToSwap = meal
+        }
+        container.pendingSwapSlot = nil
     }
 
     private var weeklySummaryCard: some View {
