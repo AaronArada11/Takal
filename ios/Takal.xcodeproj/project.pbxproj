@@ -61,6 +61,9 @@
 		E1A000000000000000000001 /* GeminiLLMClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000001 /* GeminiLLMClient.swift */; };
 		E1A000000000000000000002 /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000002 /* AISettingsView.swift */; };
 		E1A000000000000000000004 /* FoodPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000004 /* FoodPreferencesView.swift */; };
+		E1A000000000000000000005 /* MealReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000005 /* MealReminderScheduler.swift */; };
+		E1A000000000000000000006 /* MealRemindersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000006 /* MealRemindersView.swift */; };
+		E1A000000000000000000007 /* MealReminderSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000007 /* MealReminderSchedulerTests.swift */; };
 		E1A000000000000000000003 /* GeminiLLMClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A000000000000000000003 /* GeminiLLMClientTests.swift */; };
 		AF400D80C0C4AD5EB5DA13A0 /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 693A7B1A864AC330BA95BD30 /* RecipeDetailView.swift */; };
 		AF778B0F0973A4797C9CCD43 /* BiologicalSex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD83546128710E1E0682EA3 /* BiologicalSex.swift */; };
@@ -184,6 +187,9 @@
 		E2A000000000000000000001 /* GeminiLLMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GeminiLLMClient.swift; path = Takal/Core/Networking/GeminiLLMClient.swift; sourceTree = "<group>"; };
 		E2A000000000000000000002 /* AISettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AISettingsView.swift; path = Takal/Features/Profile/AISettingsView.swift; sourceTree = "<group>"; };
 		E2A000000000000000000004 /* FoodPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FoodPreferencesView.swift; path = Takal/Features/Profile/FoodPreferencesView.swift; sourceTree = "<group>"; };
+		E2A000000000000000000005 /* MealReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MealReminderScheduler.swift; path = Takal/Core/Notifications/MealReminderScheduler.swift; sourceTree = "<group>"; };
+		E2A000000000000000000006 /* MealRemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MealRemindersView.swift; path = Takal/Features/Profile/MealRemindersView.swift; sourceTree = "<group>"; };
+		E2A000000000000000000007 /* MealReminderSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MealReminderSchedulerTests.swift; path = TakalTests/MealReminderSchedulerTests.swift; sourceTree = "<group>"; };
 		E2A000000000000000000003 /* GeminiLLMClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GeminiLLMClientTests.swift; path = TakalTests/GeminiLLMClientTests.swift; sourceTree = "<group>"; };
 		D4DF030DA75D1B72A39A6DDD /* PlannedMealRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlannedMealRecord.swift; path = Takal/Core/Persistence/PlannedMealRecord.swift; sourceTree = "<group>"; };
 		D620CF64F2BDA57703CE53D2 /* RecipeImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecipeImageView.swift; path = Takal/Core/DesignSystem/RecipeImageView.swift; sourceTree = "<group>"; };
@@ -254,6 +260,7 @@
 				FE5908A099334879A6B63744 /* TakalTypography.swift */,
 				CFEC128A1808E2CD508E949A /* APIClient.swift */,
 				E2A000000000000000000001 /* GeminiLLMClient.swift */,
+				E2A000000000000000000005 /* MealReminderScheduler.swift */,
 				5F427C06D987643055F33F29 /* NutritionCalculator.swift */,
 				1C7B9B67806EC69DFBFC9B7D /* FoodLogRecord.swift */,
 				9795330CF84C56086041AE41 /* GroceryItemRecord.swift */,
@@ -296,6 +303,7 @@
 				8492BAC7E62347AB3AFDFA8D /* MealPlanSettingsView.swift */,
 				E2A000000000000000000002 /* AISettingsView.swift */,
 				E2A000000000000000000004 /* FoodPreferencesView.swift */,
+				E2A000000000000000000006 /* MealRemindersView.swift */,
 				B475C0D6B752A277D9B1323F /* ProfileView.swift */,
 				62E9C5B82E3AEBCDCC789CBE /* ProgressChartsView.swift */,
 				693A7B1A864AC330BA95BD30 /* RecipeDetailView.swift */,
@@ -325,6 +333,7 @@
 				A5E93051EFC6BF8D2411DB15 /* NutritionParityTests.swift */,
 				B4C5EE83F1E4A118169F61F0 /* RecipeImportParserTests.swift */,
 				E2A000000000000000000003 /* GeminiLLMClientTests.swift */,
+				E2A000000000000000000007 /* MealReminderSchedulerTests.swift */,
 				DE1A1CDCC393F0738C5A5F96 /* SyncQueueManagerTests.swift */,
 			);
 			name = TakalTests;
@@ -513,6 +522,7 @@
 				3A9D9268060ED2174EB508A8 /* NutritionParityTests.swift in Sources */,
 				4A29E8B34164BA56E2D70169 /* RecipeImportParserTests.swift in Sources */,
 				E1A000000000000000000003 /* GeminiLLMClientTests.swift in Sources */,
+				E1A000000000000000000007 /* MealReminderSchedulerTests.swift in Sources */,
 				AB4EDCBE3D9D54975706CB70 /* SyncQueueManagerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -585,6 +595,8 @@
 				44761A5C8775D525FC4FE2B9 /* MealPlanSettingsView.swift in Sources */,
 				E1A000000000000000000002 /* AISettingsView.swift in Sources */,
 				E1A000000000000000000004 /* FoodPreferencesView.swift in Sources */,
+				E1A000000000000000000005 /* MealReminderScheduler.swift in Sources */,
+				E1A000000000000000000006 /* MealRemindersView.swift in Sources */,
 				309904EFF999F80AB9E0C52C /* ProfileView.swift in Sources */,
 				50C7388C8823FDB13F668E0A /* ProgressChartsView.swift in Sources */,
 				AF400D80C0C4AD5EB5DA13A0 /* RecipeDetailView.swift in Sources */,

@@ -72,6 +72,19 @@ public struct ProfileView: View {
                     .accessibilityIdentifier("you.foodPreferencesLink")
 
                     NavigationLink {
+                        MealRemindersView()
+                    } label: {
+                        HStack {
+                            Label("Meal Reminders", systemImage: "bell.badge")
+                            Spacer()
+                            Text(container.reminderSummary)
+                                .font(.subheadline)
+                                .foregroundStyle(container.reminderSummary == "Off" ? TakalColors.inkSecondary : TakalColors.accentPrimary)
+                        }
+                    }
+                    .accessibilityIdentifier("you.mealRemindersLink")
+
+                    NavigationLink {
                         AISettingsView()
                     } label: {
                         HStack {

@@ -8,16 +8,19 @@ public final class AppContainer {
     public let modelContainer: ModelContainer
     public let apiClient: TakalAPIClientProtocol
     public let geminiClient: GeminiLLMClientProtocol
+    public let reminderScheduler: MealReminderScheduler
     public let keychain: KeychainStoring
     public let syncQueue: SyncQueueManager
     public let isUITesting: Bool
 
     public var pendingSharePayload: SharedImportPayload?
     public var showImportSheet: Bool = false
+    public var pendingSwapSlot: MealSlot?
     public var selectedTab: RootTab = .today
     public var isGeneratingPlan: Bool = false
     public var lastPlanUsedAI: Bool = false
     public var lastRebalanceNotice: String?
+    public var reminderSummary: String = "Off"
 
     public init(isUITesting: Bool = ProcessInfo.processInfo.arguments.contains("-uitesting")) {
         self.isUITesting = isUITesting
@@ -26,6 +29,10 @@ public final class AppContainer {
         let client = APIClient(keychain: keychainStore)
         self.apiClient = client
         self.geminiClient = GeminiLLMClient(keychain: keychainStore)
+        let notificationCenter: NotificationCenterManaging = isUITesting ? NoOpNotificationCenterManager() : SystemNotificationCenterManager()
+        let scheduler = MealReminderScheduler(center: notificationCenter)
+        self.reminderScheduler = scheduler
+        self.reminderSummary = scheduler.loadSettings().summaryLabel
         self.syncQueue = SyncQueueManager(apiClient: client)
 
         do {
@@ -219,6 +226,7 @@ public final class AppContainer {
         try? context.save()
         rebuildGroceryList()
         syncQueue.enqueue(method: "POST", path: "/meal-plans/generate", in: context)
+        rescheduleMealReminders()
     }
 
     public func regenerateDay(_ dayIndex: Int) {
@@ -262,6 +270,7 @@ public final class AppContainer {
         try? context.save()
         rebuildGroceryList()
         syncQueue.enqueue(method: "POST", path: "/meal-plans/active-week/regenerate", in: context)
+        rescheduleMealReminders()
     }
 
     public func swapMeal(_ meal: PlannedMealRecord, with recipe: RecipeRecord) {
@@ -273,6 +282,7 @@ public final class AppContainer {
         try? mainContext.save()
         rebuildGroceryList()
         syncQueue.enqueue(method: "POST", path: "/meal-plans/active-week/swap-meal", in: mainContext)
+        rescheduleMealReminders()
     }
 
     public func updateMealServings(_ meal: PlannedMealRecord, servings: Double) {
@@ -281,6 +291,7 @@ public final class AppContainer {
         recalculatePlanSummary()
         try? mainContext.save()
         rebuildGroceryList()
+        rescheduleMealReminders()
     }
 
     public func rebalanceMealsAfter(dayIndex: Int, changedSlot: MealSlot) {
@@ -627,6 +638,7 @@ public final class AppContainer {
         meal.isLoggedToday = true
         try? mainContext.save()
         syncQueue.enqueue(method: "POST", path: "/food-logs", in: mainContext)
+        rescheduleMealReminders()
     }
 
     public func unlogPlannedMeal(_ meal: PlannedMealRecord) {
@@ -650,6 +662,7 @@ public final class AppContainer {
 
         meal.isLoggedToday = false
         try? mainContext.save()
+        rescheduleMealReminders()
     }
 
     public func logQuickFood(
@@ -678,6 +691,7 @@ public final class AppContainer {
         mainContext.insert(log)
         try? mainContext.save()
         syncQueue.enqueue(method: "POST", path: "/food-logs", in: mainContext)
+        rescheduleMealReminders()
     }
 
     public func deleteFoodLog(_ log: FoodLogRecord) {
@@ -702,6 +716,97 @@ public final class AppContainer {
 
         try? mainContext.save()
         syncQueue.enqueue(method: "DELETE", path: "/food-logs/\(logID)", in: mainContext)
+        rescheduleMealReminders()
+    }
+
+    // MARK: - Eating Reminder Notifications
+
+    public func updateReminderSettings(_ settings: MealReminderSettings) {
+        reminderScheduler.saveSettings(settings)
+        reminderSummary = settings.summaryLabel
+        rescheduleMealReminders()
+    }
+
+    public func rescheduleMealReminders() {
+        let context = mainContext
+        let profile = currentProfile()
+        let plannedMeals = (try? context.fetch(FetchDescriptor<PlannedMealRecord>())) ?? []
+        let recipes = (try? context.fetch(FetchDescriptor<RecipeRecord>())) ?? []
+        let recipeByID = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
+
+        let todayKey = FoodLogRecord.dateKey()
+        let todayLogs = ((try? context.fetch(FetchDescriptor<FoodLogRecord>())) ?? [])
+            .filter { $0.dateKey == todayKey }
+        let consumedProtein = todayLogs.reduce(0.0) { $0 + $1.proteinG }
+        let remainingProtein = max(0.0, profile.dailyProteinTargetG - consumedProtein)
+        let loggedSlots = Set(todayLogs.map(\.slot))
+
+        let mealInfos: [PlannedMealNotificationInfo] = plannedMeals.compactMap { meal in
+            guard let recipe = recipeByID[meal.recipeID] else { return nil }
+            let scaled = NutritionCalculator.scaleRecipeNutrition(perServing: recipe.perServing, servings: meal.servings)
+            return PlannedMealNotificationInfo(
+                dayIndex: meal.dayIndex,
+                slot: meal.slot,
+                plannedMealID: meal.id,
+                recipeID: recipe.id,
+                title: recipe.title,
+                calories: Int(scaled.calories.rounded()),
+                proteinG: Int(scaled.proteinG.rounded()),
+                isLoggedToday: meal.isLoggedToday
+            )
+        }
+
+        let activeDays = profile.activePlannedDays
+        let scheduler = reminderScheduler
+        Task {
+            await scheduler.reschedule(
+                plannedMeals: mealInfos,
+                plannedDayIndices: activeDays,
+                alreadyLoggedSlotsToday: loggedSlots,
+                remainingProteinTodayG: remainingProtein
+            )
+        }
+    }
+
+    public func handleNotificationAction(
+        actionIdentifier: String,
+        title: String,
+        body: String,
+        userInfo: [String: String]
+    ) {
+        let slotRaw = userInfo["slot"]
+        let slot = slotRaw.flatMap(MealSlot.init(rawValue:))
+
+        switch actionIdentifier {
+        case MealReminderIdentifiers.logAction:
+            guard userInfo["isTest"] == nil else { return }
+            let meals = (try? mainContext.fetch(FetchDescriptor<PlannedMealRecord>())) ?? []
+            let recipes = (try? mainContext.fetch(FetchDescriptor<RecipeRecord>())) ?? []
+            let todayIndex = Self.currentWeekdayIndex()
+            let plannedMealID = userInfo["plannedMealID"]
+            let targetMeal = meals.first { meal in
+                if let plannedMealID, meal.id == plannedMealID { return true }
+                return meal.dayIndex == todayIndex && meal.slot == slot
+            }
+            if let meal = targetMeal,
+               !meal.isLoggedToday,
+               let recipe = recipes.first(where: { $0.id == meal.recipeID }) {
+                logPlannedMeal(meal, recipe: recipe)
+            }
+
+        case MealReminderIdentifiers.snooze15Action:
+            let scheduler = reminderScheduler
+            Task {
+                await scheduler.scheduleSnooze(title: title, body: body, userInfo: userInfo, minutes: 15)
+            }
+
+        case MealReminderIdentifiers.swapAction:
+            selectedTab = .planner
+            pendingSwapSlot = slot
+
+        default:
+            selectedTab = .today
+        }
     }
 
     // MARK: - Cookbook & Recipe Import

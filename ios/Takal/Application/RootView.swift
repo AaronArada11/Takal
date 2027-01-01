@@ -46,8 +46,9 @@ public struct RootView: View {
         .background(TakalColors.canvas.ignoresSafeArea())
         .onOpenURL { url in
             guard url.scheme == "takal" else { return }
-            if url.host == "import" {
-                let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            switch url.host {
+            case "import":
                 let sharedText = components?.queryItems?.first(where: { $0.name == "text" || $0.name == "url" })?.value?
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 if let sharedText, !sharedText.isEmpty {
@@ -59,6 +60,18 @@ public struct RootView: View {
                     container.checkPendingShareImport()
                 }
                 container.showImportSheet = true
+            case "today":
+                container.selectedTab = .today
+            case "log":
+                container.selectedTab = .log
+            case "swap":
+                container.selectedTab = .planner
+                if let slotRaw = components?.queryItems?.first(where: { $0.name == "slot" })?.value,
+                   let slot = MealSlot(rawValue: slotRaw) {
+                    container.pendingSwapSlot = slot
+                }
+            default:
+                break
             }
         }
         .onAppear {
